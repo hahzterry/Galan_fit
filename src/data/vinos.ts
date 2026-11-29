@@ -60,7 +60,7 @@ export type Vino = {
   recorte?: ImageMetadata;
 
   /** Product monogram and associated color */
-  monograma?: 'am' | 'pc' | 'ol' | 'cr' | 'px';
+  monograma?: 'nyc' | 'atl' | 'outkast' | 'happy' | 'philly';
 
   /** Short promotional tagline */
   gancho: string;
@@ -181,14 +181,14 @@ export const vinos: Vino[] = [
     slug: 'amontillado-5-essences',
     id: 189,
     nombre: 'Amontillado 5 Essences',
-    corto: 'Amontillado',
+    corto: 'Yankee No Brim',
     gama: '5 Essences',
     estilo: 'Dry Wine',
     imagen: amontillado,
-    monograma: 'am',
+    monograma: 'nyc',
 
     gancho:
-      'Five years under a veil of flor yeast, followed by three more years exposed to air.',
+      'WHOA! Yankee wit no brim. Big Apple energy. No Brim. No cap.',
 
     resumen:
       'Aged in American oak barrels using the traditional criaderas and soleras system. This wine begins as a Fino and undergoes at least five years of biological aging beneath a veil of flor yeast. Once the flor disappears, oxidative aging continues for at least another three years.',
@@ -211,9 +211,9 @@ export const vinos: Vino[] = [
       {
         id: 345,
         cantidad: BOTELLA,
-        etiqueta: 'Single Bottle',
-        formato: '50 cl Bottle',
-        precio: 11.5,
+        etiqueta: 'NBH',
+        formato: 'Hand Made',
+        precio: 88,
       },
       {
         id: 346,
@@ -233,7 +233,7 @@ export const vinos: Vino[] = [
     gama: '5 Essences',
     estilo: 'Dry Wine',
     imagen: paloCortado,
-    monograma: 'pc',
+    monograma: 'atl',
 
     gancho:
       'Born as a Fino, transformed into something exceptionally rare.',
@@ -277,14 +277,14 @@ export const vinos: Vino[] = [
     slug: 'oloroso-5-essences',
     id: 193,
     nombre: 'Oloroso 5 Essences',
-    corto: 'Braves Vine',
+    corto: 'Outkast Georgia',
     gama: '5 Essences',
     estilo: 'Dry Wine',
     imagen: oloroso,
-    monograma: 'ol',
+    monograma: 'outkast',
 
     gancho:
-      'Yesterday is dead.',
+      'Limited edition Outkast Nike Georgia brimless hat.',
 
     resumen:
       'Made from an unaged white wine matured using the traditional criaderas and soleras system in American oak barrels. The solera is more than 12 years old.',
@@ -329,10 +329,10 @@ export const vinos: Vino[] = [
     gama: '5 Essences',
     estilo: 'Sweet Wine',
     imagen: cream,
-    monograma: 'cr',
+    monograma: 'happy',
 
     gancho:
-      'A distinctive blend of our Oloroso and Pedro Ximénez.',
+      'Camo Be Happy brimless hat.',
 
     resumen:
       'Cream is a sweet fortified wine created by blending oxidatively aged fortified wines, primarily Oloroso, with a significant proportion of natural sweet wine. The combination of our Oloroso and Pedro Ximénez creates its distinctive sensory characteristics.',
@@ -373,14 +373,14 @@ export const vinos: Vino[] = [
     slug: 'pedro-ximenez-5-essences',
     id: 190,
     nombre: 'Pedro Ximénez 5 Essences',
-    corto: 'Pedro Ximénez',
+    corto: 'Eagles Brimless Jawn',
     gama: '5 Essences',
     estilo: 'Natural Sweet Wine',
     imagen: pedroXimenez,
-    monograma: 'px',
+    monograma: 'philly',
 
     gancho:
-      'Rested in vintage Oloroso barrels. Rich with unmistakable raisin flavors.',
+      'Camo Philladelphia Eagles brimless hat.',
 
     resumen:
       'Selected 100% Pedro Ximénez grapes are sun-dried for 8 to 16 days and crushed once they reach their optimal condition. This special selection is rested in old Oloroso barrels, providing distinctive aromas that enhance and complement the character of the Pedro Ximénez.',
@@ -426,13 +426,13 @@ export const vinos: Vino[] = [
 export const pack = {
   slug: 'pack-5-essences',
   id: 328,
-  nombre: '5 Essences Collection',
+  nombre: '4 Pack Collection',
   gama: '5 Essences' as const,
   imagen: packImg,
   precio: 63,
 
   gancho:
-    'Five signature wines presented together in one horizontal gift box.',
+    'Four signature No Brim Hats together in one Xmas gift box.',
 
   resumen:
     'An essential addition to your wine collection. The complete 5 Essences series is presented in a horizontal gift box that displays all five bottles when opened. Discover the variety of fortified wines from the Montilla-Moriles Protected Designation of Origin.',
