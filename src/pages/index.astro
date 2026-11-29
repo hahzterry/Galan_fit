@@ -841,19 +841,19 @@ const pasos = [
   }
 
   /* The wine's color floods the section when hovering over its block */
-  .esencias:has(.bloque--am:hover) {
+  .esencias:has(.bloque--nyc:hover) {
     background: color-mix(in srgb, var(--am) 9%, var(--cal));
   }
-  .esencias:has(.bloque--pc:hover) {
+  .esencias:has(.bloque--atl:hover) {
     background: color-mix(in srgb, var(--pc) 9%, var(--cal));
   }
-  .esencias:has(.bloque--ol:hover) {
+  .esencias:has(.bloque--outkast:hover) {
     background: color-mix(in srgb, var(--ol) 9%, var(--cal));
   }
-  .esencias:has(.bloque--cr:hover) {
+  .esencias:has(.bloque--happy:hover) {
     background: color-mix(in srgb, var(--cr) 16%, var(--cal));
   }
-  .esencias:has(.bloque--px:hover) {
+  .esencias:has(.bloque--philly:hover) {
     background: color-mix(in srgb, var(--px) 8%, var(--cal));
   }
 
@@ -934,24 +934,24 @@ const pasos = [
     transform: translateY(-4px);
   }
 
-  .bloque--pc {
+  .bloque--atl {
     grid-area: pc;
     --fondo: var(--pc);
   }
-  .bloque--cr {
+  .bloque--happy {
     grid-area: cr;
     --fondo: var(--cr);
     --tinta: var(--hierro);
   }
-  .bloque--am {
+  .bloque--nyc {
     grid-area: am;
     --fondo: var(--am);
   }
-  .bloque--ol {
+  .bloque--outkast {
     grid-area: ol;
     --fondo: var(--ol);
   }
-  .bloque--px {
+  .bloque--philly {
     grid-area: px;
     --fondo: var(--px);
   }
@@ -1033,12 +1033,12 @@ const pasos = [
     transform: scale(1.05);
   }
 
-  .bloque--cr .bloque__anadir {
+  .bloque--happy .bloque__anadir {
     background: var(--hierro);
     color: var(--blanco);
   }
 
-  .bloque--px .bloque__anadir {
+  .bloque--philly .bloque__anadir {
     background: var(--albero);
     color: var(--hierro);
   }
@@ -1066,8 +1066,8 @@ const pasos = [
     }
   }
 
-  .bloque--cr .bloque__botella,
-  .bloque--ol .bloque__botella {
+  .bloque--happy .bloque__botella,
+  .bloque--outkast .bloque__botella {
     rotate: -4deg;
   }
 
