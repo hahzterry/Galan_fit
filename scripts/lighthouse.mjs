@@ -10,7 +10,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 const base = process.argv[2] ?? 'http://localhost:4322';
 const perfil = process.argv[3] ?? 'movil';
 
-const rutas = ['/', '/vinos', '/vinos/pedro-ximenez-solera-fundador', '/bodega', '/produccion', '/contacto'];
+const rutas = ['/', '/vinos', '/vinos/og-brimless-braves', '/bodega', '/produccion', '/contacto'];
 
 mkdirSync('capturas/lighthouse', { recursive: true });
 

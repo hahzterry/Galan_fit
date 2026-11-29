@@ -8,26 +8,32 @@ import amontillado from '../assets/botellas/5e-amontillado.jpg';
 import packImg from '../assets/botellas/pack-px.jpg';
 import soleraFundador from '../assets/botellas/mv-solera-fundador.jpg';
 import cosecha from '../assets/botellas/mv-cosecha.jpg';
-import soleraFundadorRecorte from '../assets/botellas/recortes/mv-solera-fundador-recorte.webp';
-import cosechaRecorte from '../assets/botellas/recortes/mv-cosecha-recorte.webp';
+import soleraFundadorRecorte from '../assets/botellas/recortes/mv-solera-fundador.png';
+import cosechaRecorte from '../assets/botellas/recortes/mv-cosecha.png';
 
 /**
- * Datos extraidos del WooCommerce de bodegasgalanportero.com (Store API + paginas
- * de producto, agosto 2026). Los textos de cata son literales de la bodega: no
- * inventar, no reescribir. Los `variaciones[].id` (variation_id de WooCommerce)
- * se usan como SKU de la tienda propia: son la clave de la tabla `productos`, donde
- * el admin cambia precio y stock. Los precios de aqui son solo el valor inicial.
+ * Product data originally extracted from the WooCommerce
+ * store at nobrimhat.com in August 2026.
+ *
+ * Variation IDs are used as store SKUs and correspond
+ * to records in the products database table.
+ *
+ * Administrators can update pricing and inventory.
+ * Prices defined here are initial default values.
  */
 
-/** Web antigua: solo se enlaza para los textos legales, que siguen alli. */
-export const TIENDA = 'https://bodegasgalanportero.com';
+/** Legacy website used for existing legal documents. */
+export const TIENDA = 'https://nobrimhat.com';
+
 export const ENVIO_GRATIS_DESDE = 100;
 
 export type Variacion = {
-  /** variation_id de WooCommerce */
+  /** WooCommerce variation ID */
   id: number;
-  /** valor exacto del atributo `cantidad`, tal cual lo espera Woo */
+
+  /** Exact quantity attribute expected by WooCommerce */
   cantidad: string;
+
   etiqueta: string;
   formato: string;
   precio: number;
@@ -35,221 +41,436 @@ export type Variacion = {
 
 export type Vino = {
   slug: string;
-  /** product_id de WooCommerce */
+
+  /** WooCommerce product ID */
   id: number;
+
   nombre: string;
-  /** nombre corto para rejillas y navegacion */
+
+  /** Short name for product grids and navigation */
   corto: string;
+
   gama: '5 Essences' | 'Marqués de la Vega';
-  estilo: 'Vino seco' | 'Vino dulce' | 'Vino dulce natural';
+
+  estilo: 'Dry Wine' | 'Sweet Wine' | 'Natural Sweet Wine';
+
   imagen: ImageMetadata;
-  /** botella sin fondo (solo Marques de la Vega, cuya foto tiene fondo blanco) */
+
+  /** Product image with transparent background */
   recorte?: ImageMetadata;
-  /** 5 Essences: monograma de la etiqueta y su color */
+
+  /** Product monogram and associated color */
   monograma?: 'am' | 'pc' | 'ol' | 'cr' | 'px';
-  /** frase de una linea, para la vitrina */
+
+  /** Short promotional tagline */
   gancho: string;
+
   resumen: string;
-  cata: { color: string; aroma: string; boca: string };
+
+  cata: {
+    color: string;
+    aroma: string;
+    boca: string;
+  };
+
   crianza: string;
+
   variaciones: Variacion[];
 };
 
+// Preserve original WooCommerce attribute values.
 const CAJA_6 = 'Caja 6 Botellas';
 const BOTELLA = 'Una botella';
 
 export const vinos: Vino[] = [
   {
-    slug: 'pedro-ximenez-solera-fundador',
+    slug: 'og-brimless-braves',
     id: 188,
-    nombre: 'Pedro Ximénez Marqués de la Vega · Solera Fundador',
-    corto: 'Solera Fundador',
+    nombre: 'O.G Brimless Braves',
+    corto: 'O.G Brimless Braves',
     gama: 'Marqués de la Vega',
-    estilo: 'Vino dulce natural',
+    estilo: 'Natural Sweet Wine',
     imagen: soleraFundador,
     recorte: soleraFundadorRecorte,
-    gancho: 'La joya de la casa. Solera de más de 30 años.',
+
+    gancho: 'Big ATL energy. All drip. Zero brim.',
+
     resumen:
-      'Uvas de variedad 100% Pedro Ximénez seleccionadas se solean entre 8 y 16 días, una vez alcanzado su nivel óptimo se molturan. Este vino se somete a crianza mediante el proceso de criaderas y soleras, en botas de roble americano. Nuestra solera tiene ya más de 30 años, es la joya de nuestros vinos.',
+      'Classic Atlanta Braves baseball culture meets the brimless wave. Featuring premium canvas construction, vintage pinstripe detailing, bold embroidered Braves graphics, and a structured brimless crown. Custom handmade in ATL by the Wizard of Hahz. No brim. No cap.',
+
     cata: {
-      color: 'Caoba oscuro, casi azabache. Intenso, con un borde caoba y ribetes verde oliva.',
+      color:
+        'Navy and cream with classic pinstripe detailing and bold red embroidery.',
+
       aroma:
-        'Olor característico de la uva pasificada generosamente. Amplio y a la vez penetrante, con un toque tostado de bayas de otoño.',
-      boca: 'Exquisitamente dulce, denso, pastoso, equilibrado y lagrimoso. Se mastica la uva pasa, con matices que recuerdan al café, el higo pasificado, el chocolate, el cacao, el dátil. Suave al paladar pero deja apreciar la acidez del vino, lo que le da «chispa» y no empalaga.',
+        'Durable canvas fabric, structured crown, embroidered Atlanta Braves front logo, additional side panel graphics, and breathable embroidered eyelets.',
+
+      boca:
+        'Adjustable closure for a personalized fit. Brimless silhouette with a premium streetwear finish.',
     },
-    crianza: 'Criaderas y soleras en barricas de roble americano. Solera de más de 30 años.',
+
+    crianza:
+      'Individually customized by hand in ATL by the Wizard of Hahz. Original Pro Standard MLB Atlanta Braves Canvas Pinstripe Hat, transformed into a custom brimless design. Original style: LAB7316804-EMN.',
+
     variaciones: [
-      { id: 321, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 50 cl', precio: 17 },
-      { id: 322, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 50 cl', precio: 102 },
+      {
+        id: 321,
+        cantidad: BOTELLA,
+        etiqueta: 'Shipping',
+        formato: 'Custom Brimless Braves Hat · Handmade in ATL by the Wizard of Hahz',
+        precio: 88,
+      },
+      {
+        id: 322,
+        cantidad: CAJA_6,
+        etiqueta: 'Shipped by Wizard of Hahz',
+        formato: 'Picture · Video · Only in ATL',
+        precio: 111,
+      },
     ],
   },
+
   {
     slug: 'pedro-ximenez-cosecha',
     id: 180,
-    nombre: 'Pedro Ximénez Marqués de la Vega · Cosecha',
-    corto: 'Cosecha',
+    nombre: 'Pedro Ximénez Marqués de la Vega · Vintage',
+    corto: 'Vintage',
     gama: 'Marqués de la Vega',
-    estilo: 'Vino dulce natural',
+    estilo: 'Natural Sweet Wine',
     imagen: cosecha,
     recorte: cosechaRecorte,
-    gancho: 'El PX del año, sin crianza. Directo de la pasera.',
+
+    gancho: 'This year’s Pedro Ximénez. Unaged and straight from the drying beds.',
+
     resumen:
-      'Uvas de variedad 100% Pedro Ximénez seleccionadas se solean entre 8 y 16 días, una vez alcanzado su nivel óptimo se molturan. Una vez obtenido el mosto, se alcoholiza a 15º, se estabiliza y se almacena en depósitos de acero inoxidable donde alcanza sus características especiales.',
+      'Selected 100% Pedro Ximénez grapes are sun-dried for 8 to 16 days and crushed once they reach their optimal condition. After extraction, the grape must is fortified to 15% alcohol, stabilized, and stored in stainless steel tanks, where it develops its distinctive characteristics.',
+
     cata: {
-      color: 'Límpido y brillante, con color ámbar y aspecto denso.',
-      aroma: 'Notas aromáticas de pasificación características de la uva Pedro Ximénez asoleada.',
-      boca: 'Dulce, suave y aterciopelado en el paladar.',
+      color:
+        'Clear and bright, with an amber color and a dense appearance.',
+
+      aroma:
+        'Distinctive aromatic notes of sun-dried Pedro Ximénez grapes.',
+
+      boca:
+        'Sweet, smooth, and velvety on the palate.',
     },
+
     crianza:
-      'Mosto de uva blanca Pedro Ximénez, madura y pasificada al sol hasta alcanzar una concentración de azúcares próxima a los 25-26º Beaumé. Estabilizado en depósitos de acero inoxidable.',
+      'Ripe white Pedro Ximénez grapes are sun-dried until their sugar concentration reaches approximately 25–26 degrees Baumé. Stabilized in stainless steel tanks.',
+
     variaciones: [
-      { id: 325, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 75 cl', precio: 11 },
-      { id: 327, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 75 cl', precio: 66 },
+      {
+        id: 325,
+        cantidad: BOTELLA,
+        etiqueta: 'Single Bottle',
+        formato: '75 cl Bottle',
+        precio: 11,
+      },
+      {
+        id: 327,
+        cantidad: CAJA_6,
+        etiqueta: 'Case of 6',
+        formato: '6 Bottles · 75 cl Each',
+        precio: 66,
+      },
     ],
   },
+
   {
     slug: 'amontillado-5-essences',
     id: 189,
     nombre: 'Amontillado 5 Essences',
     corto: 'Amontillado',
     gama: '5 Essences',
-    estilo: 'Vino seco',
+    estilo: 'Dry Wine',
     imagen: amontillado,
     monograma: 'am',
-    gancho: 'Cinco años bajo velo de flor. Luego, tres más al aire.',
+
+    gancho:
+      'Five years under a veil of flor yeast, followed by three more years exposed to air.',
+
     resumen:
-      'Crianza en barricas de roble americano mediante el sistema de criaderas y soleras. Este vino comienza siendo un fino. Debe serlo durante al menos 5 años de crianza biológica bajo velo de flor en botas de roble. Una vez que la flor desaparece llega la fase oxidativa durante otros 3 años como mínimo.',
+      'Aged in American oak barrels using the traditional criaderas and soleras system. This wine begins as a Fino and undergoes at least five years of biological aging beneath a veil of flor yeast. Once the flor disappears, oxidative aging continues for at least another three years.',
+
     cata: {
-      color: 'Ámbar a oro viejo.',
+      color:
+        'Amber to antique gold.',
+
       aroma:
-        'Aromas muy complejos que recuerdan a frutos secos como la avellana. Con notas a madera, aroma punzante.',
-      boca: 'Seco casi abocado, muy elegante, salino y persistente en boca.',
+        'Complex aromas reminiscent of nuts, especially hazelnuts, with woody notes and a sharp fragrance.',
+
+      boca:
+        'Dry with a subtle hint of sweetness, elegant, saline, and persistent on the palate.',
     },
+
     crianza:
-      'Mínimo 5 años de crianza biológica bajo velo de flor, seguidos de al menos 3 años de crianza oxidativa.',
+      'At least five years of biological aging beneath flor yeast, followed by a minimum of three years of oxidative aging.',
+
     variaciones: [
-      { id: 345, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 50 cl', precio: 11.5 },
-      { id: 346, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 50 cl', precio: 69 },
+      {
+        id: 345,
+        cantidad: BOTELLA,
+        etiqueta: 'Single Bottle',
+        formato: '50 cl Bottle',
+        precio: 11.5,
+      },
+      {
+        id: 346,
+        cantidad: CAJA_6,
+        etiqueta: 'Case of 6',
+        formato: '6 Bottles · 50 cl Each',
+        precio: 69,
+      },
     ],
   },
+
   {
     slug: 'palo-cortado-5-essences',
     id: 191,
     nombre: 'Palo Cortado 5 Essences',
     corto: 'Palo Cortado',
     gama: '5 Essences',
-    estilo: 'Vino seco',
+    estilo: 'Dry Wine',
     imagen: paloCortado,
     monograma: 'pc',
-    gancho: 'Nace fino, la flor no cuaja, y se convierte en una rareza.',
+
+    gancho:
+      'Born as a Fino, transformed into something exceptionally rare.',
+
     resumen:
-      'Parte de un vino cuyo destino inicial era el de criarse como vino fino pero la flor no llega a formarse correctamente, por lo que pasa directamente a crianza oxidativa. Este es un vino tremendamente particular y único. Es una joya de nuestros vinos generosos.',
+      'Originally intended to mature as a Fino, the wine transitions directly into oxidative aging when the flor yeast fails to develop properly. The result is an exceptionally distinctive wine and one of the treasures of our fortified wine collection.',
+
     cata: {
-      color: 'Ámbar a caoba.',
-      aroma: 'Aroma característico con notas que recuerdan al amontillado.',
-      boca: 'Al paladar presenta características similares al oloroso.',
+      color:
+        'Amber to mahogany.',
+
+      aroma:
+        'Distinctive aromas with notes reminiscent of Amontillado.',
+
+      boca:
+        'Characteristics similar to Oloroso on the palate.',
     },
-    crianza: 'Criaderas y soleras en barricas de roble americano, crianza oxidativa.',
+
+    crianza:
+      'Traditional criaderas and soleras aging in American oak barrels through oxidative maturation.',
+
     variaciones: [
-      { id: 340, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 50 cl', precio: 16.8 },
-      { id: 341, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 50 cl', precio: 100.8 },
+      {
+        id: 340,
+        cantidad: BOTELLA,
+        etiqueta: 'Single Bottle',
+        formato: '50 cl Bottle',
+        precio: 16.8,
+      },
+      {
+        id: 341,
+        cantidad: CAJA_6,
+        etiqueta: 'Case of 6',
+        formato: '6 Bottles · 50 cl Each',
+        precio: 100.8,
+      },
     ],
   },
+
   {
     slug: 'oloroso-5-essences',
     id: 193,
     nombre: 'Oloroso 5 Essences',
-    corto: 'Oloroso',
+    corto: 'Braves Vine',
     gama: '5 Essences',
-    estilo: 'Vino seco',
+    estilo: 'Dry Wine',
     imagen: oloroso,
     monograma: 'ol',
-    gancho: 'Doce años de solera. Mucho cuerpo, nada de timidez.',
+
+    gancho:
+      'Yesterday is dead.',
+
     resumen:
-      'Parte de un vino blanco sin envejecimiento sometido al sistema de criaderas y soleras en barricas de roble americano. Solera de más de 12 años.',
+      'Made from an unaged white wine matured using the traditional criaderas and soleras system in American oak barrels. The solera is more than 12 years old.',
+
     cata: {
-      color: 'Límpido y brillante, de color caoba.',
+      color:
+        'Clear and bright, with a rich mahogany color.',
+
       aroma:
-        'Muy aromático con gran intensidad en nariz. Aromas complejos debidos a su larga crianza que recuerdan a la madera de roble y a los frutos secos.',
-      boca: 'De gran estructura en boca, cálido aunque no excesivamente, sabroso y potente.',
+        'Highly aromatic and intense, with complex notes of oak and nuts developed through extended aging.',
+
+      boca:
+        'Well-structured, warm without being overpowering, flavorful, and powerful.',
     },
-    crianza: 'Criaderas y soleras en barricas de roble americano. Solera de más de 12 años.',
+
+    crianza:
+      'Traditional criaderas and soleras aging in American oak barrels. Solera aged for over 12 years.',
+
     variaciones: [
-      { id: 335, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 50 cl', precio: 11.3 },
-      { id: 336, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 50 cl', precio: 67.8 },
+      {
+        id: 335,
+        cantidad: BOTELLA,
+        etiqueta: 'Single Bottle',
+        formato: '50 cl Bottle',
+        precio: 11.3,
+      },
+      {
+        id: 336,
+        cantidad: CAJA_6,
+        etiqueta: 'Case of 6',
+        formato: '6 Bottles · 50 cl Each',
+        precio: 67.8,
+      },
     ],
   },
+
   {
     slug: 'cream-5-essences',
     id: 192,
     nombre: 'Cream 5 Essences',
     corto: 'Cream',
     gama: '5 Essences',
-    estilo: 'Vino dulce',
+    estilo: 'Sweet Wine',
     imagen: cream,
     monograma: 'cr',
-    gancho: 'El cabeceo de nuestro Oloroso con nuestro PX.',
+
+    gancho:
+      'A distinctive blend of our Oloroso and Pedro Ximénez.',
+
     resumen:
-      'El Cream es un vino generoso de licor elaborado mediante la mezcla o «cabeceo» de vinos generosos de crianza oxidativa (fundamentalmente olorosos) con un importante aporte de vino dulce natural. La mezcla entre nuestro Oloroso y PX produce unas características organolépticas únicas en este Cream.',
+      'Cream is a sweet fortified wine created by blending oxidatively aged fortified wines, primarily Oloroso, with a significant proportion of natural sweet wine. The combination of our Oloroso and Pedro Ximénez creates its distinctive sensory characteristics.',
+
     cata: {
-      color: 'Caoba con reflejos color ámbar dorado. Límpido y brillante.',
+      color:
+        'Mahogany with golden amber highlights. Clear and bright.',
+
       aroma:
-        'Aroma profundo propio de la crianza oxidativa y punzante, con recuerdo a frutos secos, elegante y sedoso.',
-      boca: 'Sabor dulce y levemente amargoso.',
+        'Deep, sharp aromas characteristic of oxidative aging, with elegant, silky notes of nuts.',
+
+      boca:
+        'Sweet with a slightly bitter finish.',
     },
-    crianza: 'Cabeceo de oloroso de crianza oxidativa con vino dulce natural Pedro Ximénez.',
+
+    crianza:
+      'A blend of oxidatively aged Oloroso and natural sweet Pedro Ximénez wine.',
+
     variaciones: [
-      { id: 337, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 50 cl', precio: 11.3 },
-      { id: 338, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 50 cl', precio: 67.8 },
+      {
+        id: 337,
+        cantidad: BOTELLA,
+        etiqueta: 'Single Bottle',
+        formato: '50 cl Bottle',
+        precio: 11.3,
+      },
+      {
+        id: 338,
+        cantidad: CAJA_6,
+        etiqueta: 'Case of 6',
+        formato: '6 Bottles · 50 cl Each',
+        precio: 67.8,
+      },
     ],
   },
+
   {
     slug: 'pedro-ximenez-5-essences',
     id: 190,
     nombre: 'Pedro Ximénez 5 Essences',
     corto: 'Pedro Ximénez',
     gama: '5 Essences',
-    estilo: 'Vino dulce natural',
+    estilo: 'Natural Sweet Wine',
     imagen: pedroXimenez,
     monograma: 'px',
-    gancho: 'Reposado en botas viejas de Oloroso. Se mastica la pasa.',
+
+    gancho:
+      'Rested in vintage Oloroso barrels. Rich with unmistakable raisin flavors.',
+
     resumen:
-      'Uvas de variedad 100% Pedro Ximénez seleccionadas se solean entre 8 y 16 días, una vez alcanzado su nivel óptimo se molturan. Éste PX es una selección que ha reposado en antiguas botas de Oloroso. Esto le aporta unos aromas inconfundibles de este tipo de vino que redondea y potencia este Pedro Ximénez tan especial.',
+      'Selected 100% Pedro Ximénez grapes are sun-dried for 8 to 16 days and crushed once they reach their optimal condition. This special selection is rested in old Oloroso barrels, providing distinctive aromas that enhance and complement the character of the Pedro Ximénez.',
+
     cata: {
-      color: 'Caoba oscuro, intenso.',
-      aroma: 'Olor característico de la uva pasificada generosamente.',
-      boca: 'Sabor dulce sin llegar a empalagar en exceso. Denso, equilibrado y suave al paladar. Se mastica la uva pasa.',
+      color:
+        'Intense dark mahogany.',
+
+      aroma:
+        'Distinctive aromas of richly sun-dried grapes.',
+
+      boca:
+        'Sweet without being overpowering. Dense, balanced, and smooth, with pronounced raisin flavors.',
     },
+
     crianza:
-      'Criaderas y soleras en botas de roble americano. Selección reposada en antiguas botas de Oloroso.',
+      'Traditional criaderas and soleras aging in American oak barrels, with selected wine rested in old Oloroso barrels.',
+
     variaciones: [
-      { id: 343, cantidad: BOTELLA, etiqueta: 'Una botella', formato: 'Botella 50 cl', precio: 12.1 },
-      { id: 344, cantidad: CAJA_6, etiqueta: 'Caja de 6', formato: 'Caja 6 botellas · 50 cl', precio: 72.6 },
+      {
+        id: 343,
+        cantidad: BOTELLA,
+        etiqueta: 'Single Bottle',
+        formato: '50 cl Bottle',
+        precio: 12.1,
+      },
+      {
+        id: 344,
+        cantidad: CAJA_6,
+        etiqueta: 'Case of 6',
+        formato: '6 Bottles · 50 cl Each',
+        precio: 72.6,
+      },
     ],
   },
 ];
 
-/** El pack es un producto simple: sin variaciones, se compra tal cual. */
+/**
+ * The bundle is a standalone product.
+ * It has no variations and is purchased as a complete set.
+ */
+
 export const pack = {
   slug: 'pack-5-essences',
   id: 328,
-  nombre: 'Pack 5 Essences',
+  nombre: '5 Essences Collection',
   gama: '5 Essences' as const,
   imagen: packImg,
   precio: 63,
-  gancho: 'Las cinco esencias en caja horizontal. Se abre y se ven las cinco.',
+
+  gancho:
+    'Five signature wines presented together in one horizontal gift box.',
+
   resumen:
-    'Pack indispensable en tu bodega con la serie 5 Essences presentado en caja horizontal que permite el visionado de las cinco botellas al abrir. Para que degustes la variedad de los vinos generosos con Denominación de Origen Protegida Montilla-Moriles.',
-  incluye: ['Oloroso', 'Cream', 'Palo Cortado', 'Pedro Ximénez', 'Amontillado'],
+    'An essential addition to your wine collection. The complete 5 Essences series is presented in a horizontal gift box that displays all five bottles when opened. Discover the variety of fortified wines from the Montilla-Moriles Protected Designation of Origin.',
+
+  incluye: [
+    'Oloroso',
+    'Cream',
+    'Palo Cortado',
+    'Pedro Ximénez',
+    'Amontillado',
+  ],
 };
 
-export const cincoEssences = vinos.filter((v) => v.gama === '5 Essences');
-export const marquesDeLaVega = vinos.filter((v) => v.gama === 'Marqués de la Vega');
+/** Filter products by collection. */
+
+export const cincoEssences = vinos.filter(
+  (v) => v.gama === '5 Essences'
+);
+
+export const marquesDeLaVega = vinos.filter(
+  (v) => v.gama === 'Marqués de la Vega'
+);
+
+/** Find a product by its URL slug. */
 
 export function porSlug(slug: string): Vino | undefined {
   return vinos.find((v) => v.slug === slug);
 }
 
+/**
+ * Format prices in US dollars.
+ * The original function name is preserved
+ * for compatibility with existing imports.
+ */
+
 export function euros(n: number): string {
-  return n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+  return n.toLocaleString('en-US', {
+    style: 'currency',
+    currency: 'USD',
+  });
 }

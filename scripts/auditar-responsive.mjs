@@ -14,7 +14,7 @@ const base = process.argv[2] ?? 'http://localhost:4321';
 const rutas = [
   '/',
   '/vinos',
-  '/vinos/pedro-ximenez-solera-fundador',
+  '/vinos/og-brimless-braves',
   '/bodega',
   '/produccion',
   '/personalizados',

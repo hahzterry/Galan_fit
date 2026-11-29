@@ -8,84 +8,166 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/fraunces';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '../styles/global.css';
-// La grotesca es la de casi todo el texto: se pide antes que nada para que no salte al llegar.
+
+// Preload the primary font to prevent layout shifts.
 import grotesca from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 
 interface Props {
   titulo: string;
   descripcion: string;
-  /** Ruta de imagen social; por defecto la foto de la pasera */
+  /** Social sharing image path */
   imagen?: string;
-  /** Cuenta y admin: fuera de los buscadores */
+  /** Exclude private account and admin pages from search engines */
   privada?: boolean;
 }
 
-const { titulo, descripcion, imagen = '/og-default.jpg', privada = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const tituloCompleto = titulo === 'inicio' ? 'Bodegas Galán Portero · Pedro Ximénez de Montilla' : `${titulo} · Bodegas Galán Portero`;
+const {
+  titulo,
+  descripcion,
+  imagen = '/og-default.jpg',
+  privada = false
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://nobrimhat.com');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+
+const brandName = 'No Brim Hat';
+
+const tituloCompleto =
+  ['inicio', 'home'].includes(titulo.toLowerCase())
+    ? 'No Brim Hat | All Drip. No Brim.'
+    : `${titulo} | ${brandName}`;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="en-US">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{tituloCompleto}</title>
-    <meta name="description" content={descripcion} />
-    {privada ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
-    <link rel="icon" href="/icono-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/icono-512.png" sizes="512x512" type="image/png" />
-    <link rel="apple-touch-icon" href="/icono-180.png" />
-    <meta name="theme-color" content="#f6f2ea" />
-    <link rel="preload" href={grotesca} as="font" type="font/woff2" crossorigin />
 
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+
+    <title>{tituloCompleto}</title>
+
+    <meta name="description" content={descripcion} />
+
+    {
+      privada ? (
+        <meta name="robots" content="noindex, nofollow" />
+      ) : (
+        <link rel="canonical" href={canonical} />
+      )
+    }
+
+    <!-- Website icons -->
+    <link
+      rel="icon"
+      href="/icono-32.png"
+      sizes="32x32"
+      type="image/png"
+    />
+
+    <link
+      rel="icon"
+      href="/icono-512.png"
+      sizes="512x512"
+      type="image/png"
+    />
+
+    <link
+      rel="apple-touch-icon"
+      href="/icono-180.png"
+    />
+
+    <meta name="theme-color" content="#f6f2ea" />
+
+    <!-- Font preload -->
+    <link
+      rel="preload"
+      href={grotesca}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Open Graph social sharing -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Bodegas Galán Portero" />
+    <meta property="og:site_name" content="No Brim Hat" />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(imagen, Astro.site).href} />
-    <meta property="og:locale" content="es_ES" />
+
+    <meta
+      property="og:image"
+      content={new URL(imagen, siteUrl).href}
+    />
+
+    <meta property="og:locale" content="en_US" />
+
+    <!-- X / Twitter social sharing -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloCompleto} />
+    <meta name="twitter:description" content={descripcion} />
+
+    <meta
+      name="twitter:image"
+      content={new URL(imagen, siteUrl).href}
+    />
 
     <ClientRouter />
 
     <script is:inline>
-      // Antes de pintar: si el navegador no anima con el scroll, lo hará un IntersectionObserver.
-      if (!CSS.supports('animation-timeline', 'view()')) document.documentElement.classList.add('sin-timeline');
+      // Use IntersectionObserver when scroll-driven
+      // animations are not supported by the browser.
+      if (!CSS.supports('animation-timeline', 'view()')) {
+        document.documentElement.classList.add('sin-timeline');
+      }
     </script>
 
+    <!-- E-commerce structured data -->
     <script
       is:inline
       type="application/ld+json"
       set:html={JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Winery',
-        name: 'Bodegas Galán Portero',
-        url: 'https://bodegasgalanportero.com',
-        telephone: '+34957664237',
-        email: 'info@bodegasgalanportero.com',
-        foundingDate: '1950',
+        '@type': 'OnlineStore',
+        name: 'No Brim Hat',
+        alternateName: 'NoBrimHat',
+        url: 'https://nobrimhat.com',
+        description:
+          'All drip. No brim. Custom brimless hats handmade in Atlanta by the Wizard of Hahz. Born from a viral YouTube video during No Brim November 2026.',
+        foundingDate: '2026-11',
+        founder: {
+          '@type': 'Person',
+          name: 'Wizard of Hahz',
+        },
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Av. del Marqués de la Vega de Armijo, 76',
-          postalCode: '14550',
-          addressLocality: 'Montilla',
-          addressRegion: 'Córdoba',
-          addressCountry: 'ES',
+          addressLocality: 'Atlanta',
+          addressRegion: 'GA',
+          addressCountry: 'US',
         },
-        sameAs: ['https://www.facebook.com/bodegasgalanportero/', 'https://www.instagram.com/bodegasgalanportero/'],
+        slogan: 'All Drip. No Brim.',
+        logo: new URL('/icono-512.png', siteUrl).href,
       })}
     />
   </head>
 
   <body>
-    <a class="saltar" href="#principal">Saltar al contenido</a>
+    <a class="saltar" href="#principal">
+      Skip to content
+    </a>
+
     <Encabezado />
+
     <main id="principal">
       <slot />
     </main>
+
     <PieDePagina />
+
     <Cesta />
 
     <script>

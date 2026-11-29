@@ -64,7 +64,7 @@ test('rutaSegura solo deja volver a rutas de esta web', () => {
   ];
   for (const a of ataques) {
     const r = auth.rutaSegura(a);
-    assert.equal(new URL(r, 'https://bodegasgalanportero.com').origin, 'https://bodegasgalanportero.com', `${JSON.stringify(a)} -> ${r}`);
+    assert.equal(new URL(r, 'https://nobrimhat.com').origin, 'https://nobrimhat.com', `${JSON.stringify(a)} -> ${r}`);
     assert.ok(!r.startsWith('//'), `${JSON.stringify(a)} -> ${r}`);
   }
   // Codificado sigue siendo una ruta interna, inofensiva.

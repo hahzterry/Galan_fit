@@ -5,7 +5,7 @@ import Icono from '../../components/Icono.astro';
 import TarjetaVino from '../../components/TarjetaVino.astro';
 import { catalogo, type VariacionTienda } from '../../lib/catalogo';
 import { ENVIO_GRATIS_DESDE, euros } from '../../data/vinos';
-import solera from '../../assets/fotos/solera-2.jpg';
+import camo from '../../assets/fotos/camo.jpg';
 
 export const prerender = false;
 
@@ -13,7 +13,7 @@ const { vinos, pack } = await catalogo();
 const slug = Astro.params.slug;
 const vino = vinos.find((v) => v.slug === slug);
 const esPack = slug === pack.slug;
-if (!vino && !esPack) return new Response(null, { status: 404 }); // Astro pinta 404.astro
+if (!vino && !esPack) return new Response(null, { status: 404 }); // Astro renders 404.astro
 
 type Opcion = { sku: number; etiqueta: string; formato: string; precio: number; disponible: boolean };
 const opciones: Opcion[] = vino
@@ -24,7 +24,7 @@ const opciones: Opcion[] = vino
       precio: x.precio,
       disponible: x.activo && x.stock !== 0,
     }))
-  : [{ sku: pack.sku, etiqueta: 'Estuche', formato: 'Las cinco botellas', precio: pack.precio, disponible: pack.activo && pack.stock !== 0 }];
+  : [{ sku: pack.sku, etiqueta: 'Collection', formato: 'Five-piece collection', precio: pack.precio, disponible: pack.activo && pack.stock !== 0 }];
 const elegida = opciones.find((o) => o.disponible) ?? opciones[0]!;
 const hayVenta = opciones.some((o) => o.disponible);
 
@@ -44,7 +44,7 @@ const ld = {
     '@type': 'Offer',
     name: o.formato,
     price: o.precio.toFixed(2),
-    priceCurrency: 'EUR',
+    priceCurrency: 'USD',
     availability: o.disponible ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     url: new URL(Astro.url.pathname, Astro.site).href,
   })),
@@ -53,8 +53,8 @@ const ld = {
 
 <Base titulo={nombre} descripcion={vino ? `${vino.nombre}. ${vino.gancho}` : pack.gancho}>
   <article class="ficha contenedor" data-producto>
-    <nav class="migas" aria-label="Estás en">
-      <a href="/vinos">Vinos</a>
+    <nav class="migas" aria-label="Breadcrumb">
+      <a href="/vinos">Shop</a>
       <span aria-hidden="true">/</span>
       <span aria-current="page">{nombre}</span>
     </nav>
@@ -65,7 +65,7 @@ const ld = {
           <Image
             src={imagen}
             class={recorte ? 'recorte' : 'foto'}
-            alt={`Botella de ${vino ? vino.nombre : pack.nombre}`}
+            alt={`Product image of ${vino ? vino.nombre : pack.nombre}`}
             widths={recorte ? [260, 420, 600] : [480, 720, 1000]}
             sizes="(max-width: 900px) 90vw, 520px"
             loading="eager"
@@ -74,14 +74,14 @@ const ld = {
           />
         </div>
         {vino?.monograma && <span class:list={['pegatina pegatina--mono ficha__mono', `mono--${vino.monograma}`]} aria-hidden="true">{vino.monograma}</span>}
-        {vino?.slug === 'pedro-ximenez-solera-fundador' && <span class="pegatina pegatina--albero ficha__joya">La joya de la casa</span>}
+        {vino?.slug === 'og-brimless-braves' && <span class="pegatina pegatina--albero ficha__joya">Signature Edition</span>}
       </div>
 
       <div class="ficha__info">
         <ul class="ficha__etiquetas" role="list">
           <li>{vino ? vino.gama : '5 Essences'}</li>
           {vino && <li>{vino.estilo}</li>}
-          <li>D.O.P. Montilla-Moriles</li>
+          <li>NO BRIM HAT</li>
         </ul>
         <h1 class="titular titular--2 ficha__titulo">{nombre}</h1>
         <p class="ficha__gancho">{vino ? vino.gancho : pack.gancho}</p>
@@ -91,13 +91,13 @@ const ld = {
           {
             vino ? (
               <fieldset class="compra__formatos">
-                <legend class="etiqueta-campo">Formato</legend>
+                <legend class="etiqueta-campo">Purchase option</legend>
                 {opciones.map((o) => (
                   <label class="formato">
                     <input type="radio" name="sku" value={o.sku} data-precio={o.precio} checked={o.sku === elegida.sku} disabled={!o.disponible} />
                     <span class="formato__etiqueta">{o.etiqueta}</span>
                     <span class="formato__detalle">{o.formato}</span>
-                    <span class="formato__precio precio">{o.disponible ? euros(o.precio) : 'Agotado'}</span>
+                    <span class="formato__precio precio">{o.disponible ? euros(o.precio) : 'Sold out'}</span>
                   </label>
                 ))}
               </fieldset>
@@ -108,11 +108,11 @@ const ld = {
 
           <div class="compra__fila">
             <div class="cantidad">
-              <label class="etiqueta-campo" for="unidades">Unidades</label>
+              <label class="etiqueta-campo" for="unidades">Quantity</label>
               <div class="cantidad__mandos">
-                <button class="boton-icono" type="button" data-restar aria-label="Una unidad menos"><Icono nombre="menos" /></button>
+                <button class="boton-icono" type="button" data-restar aria-label="Decrease quantity"><Icono nombre="menos" /></button>
                 <input id="unidades" name="unidades" type="number" inputmode="numeric" min="1" max="99" value="1" />
-                <button class="boton-icono" type="button" data-sumar aria-label="Una unidad más"><Icono nombre="mas" /></button>
+                <button class="boton-icono" type="button" data-sumar aria-label="Increase quantity"><Icono nombre="mas" /></button>
               </div>
             </div>
             <p class="compra__total">
@@ -123,14 +123,14 @@ const ld = {
 
           <button class="boton boton--comprar boton--bloque compra__boton" type="submit" disabled={!hayVenta}>
             <Icono nombre="mas" />
-            {hayVenta ? 'Añadir a la cesta' : 'Agotado'}
+            {hayVenta ? 'Add to cart' : 'Sold out'}
           </button>
         </form>
 
         <ul class="garantias" role="list">
-          <li><Icono nombre="sol" tam={20} /> Envío gratis a península desde {ENVIO_GRATIS_DESDE}&nbsp;€</li>
-          <li><Icono nombre="bolsa" tam={20} /> Pago seguro con tarjeta (Stripe)</li>
-          <li><Icono nombre="usuario" tam={20} /> Sigue tu pedido desde tu cuenta</li>
+          <li><Icono nombre="sol" tam={20} /> Free shipping on eligible orders of {euros(ENVIO_GRATIS_DESDE)} or more</li>
+          <li><Icono nombre="bolsa" tam={20} /> Secure card payments (Stripe)</li>
+          <li><Icono nombre="usuario" tam={20} /> Track your order from your account</li>
         </ul>
       </div>
     </div>
@@ -140,25 +140,25 @@ const ld = {
     vino ? (
       <section class="cata fondo-cal-2 seccion" aria-labelledby="cata-titulo">
         <div class="contenedor">
-          <p class="antetitulo revela">Nota de cata oficial</p>
+          <p class="antetitulo revela">The finer details</p>
           <h2 id="cata-titulo" class="titular titular--2 revela">
-            Análisis <span class="cursiva">sensorial.</span>
+            Product <span class="cursiva">details.</span>
           </h2>
           <dl class="cata__rejilla">
             <div class="cata__bloque cata__bloque--color revela">
-              <dt class="antetitulo">Color</dt>
+              <dt class="antetitulo">Colorway</dt>
               <dd>{vino.cata.color}</dd>
             </div>
             <div class="cata__bloque revela">
-              <dt class="antetitulo">Nariz</dt>
+              <dt class="antetitulo">Materials &amp; Design</dt>
               <dd>{vino.cata.aroma}</dd>
             </div>
             <div class="cata__bloque revela">
-              <dt class="antetitulo">Boca</dt>
+              <dt class="antetitulo">Fit &amp; Comfort</dt>
               <dd>{vino.cata.boca}</dd>
             </div>
             <div class="cata__bloque cata__bloque--crianza revela">
-              <dt class="antetitulo">Crianza</dt>
+              <dt class="antetitulo">Custom Craftsmanship</dt>
               <dd>{vino.crianza}</dd>
             </div>
           </dl>
@@ -167,9 +167,9 @@ const ld = {
     ) : (
       <section class="cata fondo-cal-2 seccion" aria-labelledby="incluye-titulo">
         <div class="contenedor">
-          <p class="antetitulo">Lo que hay dentro</p>
+          <p class="antetitulo">What’s included</p>
           <h2 id="incluye-titulo" class="titular titular--2">
-            Las cinco <span class="cursiva">esencias.</span>
+            The complete <span class="cursiva">collection.</span>
           </h2>
           <ul class="incluye" role="list">
             {esencias.map((v) => (
@@ -190,23 +190,22 @@ const ld = {
   <section class="soleras oscuro" aria-labelledby="soleras-titulo">
     <div class="contenedor soleras__rejilla">
       <div class="soleras__foto arco--redondo">
-        <Image src={solera} alt="Pasillo de botas de roble en la bodega" widths={[320, 480, 640]} sizes="(max-width: 800px) 70vw, 360px" />
+        <Image src={camo} alt="NO BRIM HAT collection" widths={[320, 480, 640]} sizes="(max-width: 800px) 70vw, 360px" />
       </div>
       <div class="soleras__texto">
-        <p class="antetitulo">Criaderas y soleras</p>
-        <h2 id="soleras-titulo" class="titular titular--2">El vino baja <span class="cursiva">de escala en escala.</span></h2>
+        <p class="antetitulo">Handmade in ATL</p>
+        <h2 id="soleras-titulo" class="titular titular--2">All style. <span class="cursiva">Zero brim.</span></h2>
         <p class="lectura">
-          Se saca de la solera, la fila que toca el suelo, y esa se rellena con la criadera de encima. Así hasta
-          arriba. Ningún año se embotella solo: cada botella lleva un poco de todos los anteriores.
+          Classic headwear reimagined with a clean, brimless silhouette. Each custom hat is individually transformed by hand in Atlanta by the Wizard of Hahz.
         </p>
-        <a class="boton boton--albero" href="/produccion">Ver el proceso <Icono nombre="flecha" /></a>
+        <a class="boton boton--albero" href="/produccion">Explore the process <Icono nombre="flecha" /></a>
       </div>
     </div>
   </section>
 
   <section class="seccion contenedor" aria-labelledby="otros-titulo">
-    <p class="antetitulo">Explora la bodega</p>
-    <h2 id="otros-titulo" class="titular titular--2 otros__titulo">También <span class="cursiva">de la casa.</span></h2>
+    <p class="antetitulo">Explore the collection</p>
+    <h2 id="otros-titulo" class="titular titular--2 otros__titulo">You may <span class="cursiva">also like.</span></h2>
     <ul class="otros" role="list">
       {otros.map((v) => <li><TarjetaVino producto={v} /></li>)}
       {!esPack && <li><TarjetaVino producto={pack} /></li>}
@@ -353,7 +352,7 @@ const ld = {
     color: var(--albero-osc);
   }
 
-  /* --- compra --- */
+  /* --- Purchase --- */
   .compra {
     display: grid;
     gap: 20px;
@@ -500,7 +499,7 @@ const ld = {
     color: var(--albero-osc);
   }
 
-  /* --- cata --- */
+  /* --- Product details --- */
   .cata__rejilla {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -579,7 +578,7 @@ const ld = {
     font-size: 0.9375rem;
   }
 
-  /* --- soleras --- */
+  /* --- Craftsmanship --- */
   .soleras {
     padding-block: clamp(64px, calc(8vw / var(--zoom)), 104px);
   }
@@ -607,7 +606,7 @@ const ld = {
     gap: 24px;
   }
 
-  /* --- otros --- */
+  /* --- Related products --- */
   .otros__titulo {
     margin-top: 16px;
   }

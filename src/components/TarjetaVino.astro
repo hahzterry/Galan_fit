@@ -7,9 +7,10 @@ import { principal, type PackTienda, type VinoTienda } from '../lib/catalogo';
 interface Props {
   producto: VinoTienda | PackTienda;
   pegatina?: string;
-  /** Primeras tarjetas visibles: sin carga diferida */
+  /** First visible product cards: load immediately */
   prioridad?: boolean;
 }
+
 const { producto, pegatina, prioridad = false } = Astro.props;
 
 const esPack = !('variaciones' in producto);
@@ -17,9 +18,11 @@ const vino = esPack ? null : (producto as VinoTienda);
 const pack = esPack ? (producto as PackTienda) : null;
 
 let nombre: string, precio: number, detalle: string, sku: number | undefined;
+
 if (vino) {
   const venta = principal(vino);
   const mostrada = venta ?? vino.variaciones[0]!;
+
   nombre = vino.corto;
   precio = mostrada.precio;
   detalle = `${vino.estilo} · ${mostrada.formato}`;
@@ -27,13 +30,14 @@ if (vino) {
 } else {
   nombre = pack!.nombre;
   precio = pack!.precio;
-  detalle = 'Estuche con las cinco · 5 Essences';
+  detalle = 'Five Custom Brimless Hats · Complete Collection';
   sku = pack!.activo && pack!.stock !== 0 ? pack!.sku : undefined;
 }
+
 const recorte = vino?.recorte;
 const imagen = recorte ?? producto.imagen;
 
-// Para los filtros del catálogo
+// Existing catalog filters
 const tipos = [
   esPack ? 'packs' : '',
   producto.gama === '5 Essences' ? '5-essences' : 'marques',
@@ -43,31 +47,63 @@ const tipos = [
 ]
   .filter(Boolean)
   .join(' ');
+
 const mono = vino?.monograma;
 ---
 
 <article class="tarjeta revela" data-producto data-tipos={tipos}>
-  {pegatina && <span class="pegatina pegatina--albero pegatina--viva">{pegatina}</span>}
-  {mono && <span class:list={['pegatina pegatina--mono pegatina--viva tarjeta__mono', `mono--${mono}`]} aria-hidden="true">{mono}</span>}
+
+  {pegatina && (
+    <span class="pegatina pegatina--albero pegatina--viva">
+      {pegatina}
+    </span>
+  )}
+
+  {mono && (
+    <span
+      class:list={[
+        'pegatina pegatina--mono pegatina--viva tarjeta__mono',
+        `mono--${mono}`
+      ]}
+      aria-hidden="true"
+    >
+      {mono}
+    </span>
+  )}
+
   <div class:list={['nicho', !recorte && 'nicho--oscuro']}>
     <Image
       src={imagen}
       class={recorte ? 'recorte' : 'foto'}
-      alt={`Botella de ${nombre}`}
+      alt={`${nombre} — Custom Brimless Hat`}
       widths={recorte ? [180, 300, 420] : [320, 520, 760]}
       sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 320px"
       loading={prioridad ? 'eager' : 'lazy'}
       transition:name={`botella-${producto.slug}`}
     />
   </div>
+
   <div class="tarjeta__cuerpo">
+
     <div class="tarjeta__fila">
       <h3 class="tarjeta__nombre">
-        <a class="tarjeta__enlace" href={`/vinos/${producto.slug}`}>{nombre}</a>
+        <a
+          class="tarjeta__enlace"
+          href={`/vinos/${producto.slug}`}
+        >
+          {nombre}
+        </a>
       </h3>
-      <span class="precio">{euros(precio)}</span>
+
+      <span class="precio">
+        {euros(precio)}
+      </span>
     </div>
-    <p class="tarjeta__detalle">{detalle}</p>
+
+    <p class="tarjeta__detalle">
+      {detalle}
+    </p>
+
     <div class="tarjeta__accion">
       {
         sku ? (
@@ -77,29 +113,38 @@ const mono = vino?.monograma;
             data-anadir
             data-sku={sku}
             data-nombre={nombre}
-            aria-label={`Añadir ${nombre} a la cesta`}
+            aria-label={`Add ${nombre} to cart`}
           >
             <Icono nombre="mas" tam={18} />
-            <span>Añadir<span class="tarjeta__largo"> a la cesta</span></span>
+
+            <span>
+              Add<span class="tarjeta__largo"> to cart</span>
+            </span>
+
           </button>
         ) : (
-          <p class="agotado">Agotado</p>
+          <p class="agotado">Sold Out</p>
         )
       }
     </div>
+
   </div>
 </article>
 
 <style>
-  /* Tarjetas estrechas (2 columnas en móvil): precio debajo y botón corto */
+  /* Compact product cards: two columns on mobile,
+     price below product name and shorter button */
+
   @container tarjeta (max-width: 250px) {
     .tarjeta__fila {
       flex-direction: column;
       gap: 2px;
     }
+
     .tarjeta__largo {
       display: none;
     }
+
     .tarjeta__detalle {
       font-size: 0.9rem;
     }
@@ -116,19 +161,24 @@ const mono = vino?.monograma;
     border-color: var(--blanco);
     color: var(--blanco);
   }
+
   .mono--am {
     background: var(--am);
   }
+
   .mono--pc {
     background: var(--pc);
   }
+
   .mono--ol {
     background: var(--ol);
   }
+
   .mono--cr {
     background: var(--cr);
     color: var(--hierro);
   }
+
   .mono--px {
     background: var(--px);
   }

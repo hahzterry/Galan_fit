@@ -21,14 +21,14 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
 
 <Base
   titulo="Contacto"
-  descripcion="Bodegas Galán Portero en Montilla (Córdoba). Teléfono 957 66 42 37, info@bodegasgalanportero.com. Bodega en Av. Marqués de la Vega de Armijo 76 y Lagar El Puntal en la A-3130."
+  descripcion="Bodegas Galán Portero en Montilla (Córdoba). Teléfono 957 66 42 37, info@nobrimhat.com. Bodega en Av. Marqués de la Vega de Armijo 76 y Lagar El Puntal en la A-3130."
 >
   <PortadaPagina antetitulo="Estamos en Montilla" imagen={fachada} alt="Fachada de la bodega en Montilla, con el portón y el zócalo amarillo">
     <Fragment slot="titulo">Escríbe<span class="cursiva">nos.</span></Fragment>
     <p>Cualquier duda sobre los vinos, los envíos o un pedido para un evento: encantados de atenderte.</p>
     <Fragment slot="acciones">
       <a class="directo" href="tel:+34957664237"><span class="antetitulo">Teléfono</span>957 66 42 37</a>
-      <a class="directo" href="mailto:info@bodegasgalanportero.com"><span class="antetitulo">Correo</span>info@bodegasgalanportero.com</a>
+      <a class="directo" href="mailto:info@nobrimhat.com"><span class="antetitulo">Correo</span>info@nobrimhat.com</a>
     </Fragment>
   </PortadaPagina>
 
@@ -62,7 +62,7 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
       <h2 id="form-titulo" class="titular titular--2">Envíanos <span class="cursiva">un mensaje.</span></h2>
       <p class="lectura">
         Rellena los campos y se abrirá tu programa de correo con el mensaje ya preparado, listo para enviar a
-        info@bodegasgalanportero.com.
+        info@nobrimhat.com.
       </p>
     </div>
     <form class="formulario" data-formulario>
@@ -112,7 +112,7 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
       const lineas = [`Nombre: ${val('nombre')}`, `Correo: ${val('correo')}`];
       if (val('telefono')) lineas.push(`Teléfono: ${val('telefono')}`);
       const cuerpo = [...lineas, '', val('mensaje')].join('\n');
-      location.href = `mailto:info@bodegasgalanportero.com?subject=${encodeURIComponent(val('asunto'))}&body=${encodeURIComponent(cuerpo)}`;
+      location.href = `mailto:info@nobrimhat.com?subject=${encodeURIComponent(val('asunto'))}&body=${encodeURIComponent(cuerpo)}`;
     });
   }
   document.addEventListener('astro:page-load', montarFormulario);

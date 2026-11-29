@@ -53,7 +53,7 @@ try {
   await pagina.locator('[data-aviso-cesta]').waitFor({ state: 'visible' });
   ok('portada: añadir desde 5 Essences sube el contador y avisa');
 
-  await ir('/vinos/pedro-ximenez-solera-fundador');
+  await ir('/vinos/og-brimless-braves');
   await pagina.getByRole('radio', { name: /^Caja de 6/ }).check();
   assert.equal(await texto(pagina.locator('[data-total]')), '102,00 €');
   await pagina.locator('.compra__boton').click();

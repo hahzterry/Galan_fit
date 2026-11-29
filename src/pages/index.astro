@@ -6,10 +6,9 @@ import TarjetaVino from '../components/TarjetaVino.astro';
 import { catalogo, principal } from '../lib/catalogo';
 import { euros } from '../data/vinos';
 
-import pasera from '../assets/fotos/pasera-montilla.jpg';
+import camo from '../assets/fotos/camo.jpg';
 import barrica from '../assets/fotos/barrica.jpg';
 import vides from '../assets/fotos/vides.jpg';
-import terreno from '../assets/fotos/terreno.jpg';
 import lagar from '../assets/fotos/lagar-montilla.jpg';
 import solera from '../assets/fotos/solera.jpg';
 import copas from '../assets/fotos/copas.jpg';
@@ -17,9 +16,7 @@ import solera2 from '../assets/fotos/solera-2.jpg';
 import patio from '../assets/fotos/patio.jpg';
 import escudo from '../assets/marca/escudo-tinta.png';
 
-export const prerender = false; // precios y stock salen de la base de datos
-// Por eso sus fotos se generan al pedirlas (/_image) y no al compilar: solo WebP, porque AVIF
-// tarda hasta 4 s en frío en Vercel tras cada despliegue y en el móvil se ven huecos vacíos.
+export const prerender = false;
 
 const { vinos, pack } = await catalogo();
 const esencias = vinos.filter((v) => v.gama === '5 Essences');
@@ -27,60 +24,57 @@ const marques = vinos.filter((v) => v.gama === 'Marqués de la Vega');
 const packALaVenta = pack.activo && pack.stock !== 0;
 
 const pasos = [
-  { foto: vides, titulo: 'La viña', texto: 'Pedro Ximénez de la campiña de Montilla, sobre tierra albariza.', alt: 'Viñedo de Pedro Ximénez en la campiña', pegatina: '01' },
-  { foto: terreno, titulo: 'La pasera', texto: 'La uva se solea entre 8 y 16 días, hasta casi ser pasa.', alt: 'Pasera con la uva extendida al sol y Montilla al fondo', pegatina: '02 · 8 a 16 días al sol' },
-  { foto: lagar, titulo: 'El lagar', texto: 'Una vez alcanzado su nivel óptimo, la pasa se moltura.', alt: 'Fachada encalada del lagar en Montilla', pegatina: '03' },
-  { foto: solera, titulo: 'La solera', texto: 'Criaderas y soleras en botas de roble americano.', alt: 'Botas de roble apiladas en la solera', pegatina: '04' },
+  { foto: vides, titulo: 'The vineyard', texto: 'Pedro Ximénez from the Montilla countryside, on albariza soil.', alt: 'Pedro Ximénez vineyard in the countryside', pegatina: '01' },
+  { foto: camo, titulo: 'The drying bed', texto: 'The grapes sun-dry for 8 to 16 days, until they are almost raisins.', alt: 'Drying bed with grapes spread out in the sun and Montilla in the background', pegatina: '02 · 8 to 16 days in the sun' },
 ];
 ---
 
 <Base
-  titulo="inicio"
-  descripcion="Pedro Ximénez de Montilla-Moriles hecho al sol desde 1950. Solera de más de 30 años, la gama 5 Essences y envío gratis a península desde 100 €."
->
+  titulo="home"
+ descripcion="All drip. No brim. Every brimless hat is custom handmade in ATL by the Wizard of Hahz. Born from a viral YouTube video during No Brim November 2026. The future is brimless. No cap.">
   <!-- ============================================================ HERO -->
   <section class="hero contenedor" aria-labelledby="hero-titulo">
     <div class="hero__texto">
-      <p class="antetitulo">Montilla · Córdoba · <span style="white-space: nowrap">D.O.P. Montilla-Moriles</span></p>
+      <p class="antetitulo">Boneless No <span style="white-space: nowrap">Brim</span></p>
       <h1 id="hero-titulo" class="titular titular--hero hero__titulo">
-        <span class="hero__linea">Se hace</span>
+        <span class="hero__linea">The New Era</span>
         <span class="hero__linea hero__linea--sol">
           <span class="hero__sol" aria-hidden="true"></span>
-          <span class="cursiva">al sol.</span>
+          <span class="cursiva">Of Hats.</span>
         </span>
       </h1>
       <p class="lectura hero__entrada">
-        Vinos puros de pasas, naturales, dulces, de color rubí oscuro, obtenidos a partir del soleado previo de
-        la uva, casi hasta la pasificación.
+        One viral YouTube video started a whole wave. Born in No Brim November 2026, every hat is 
+        custom-made by the Wizard of Hahz. Different drip. Boneless brim. No cap. The future is brimless.
       </p>
       <div class="hero__acciones">
-        <a class="boton boton--primario" href="/vinos">Comprar vinos <Icono nombre="flecha" /></a>
-        <a class="boton" href="/bodega">Conoce la bodega</a>
+        <a class="boton boton--primario" href="/vinos">Buy Hats <Icono nombre="flecha" /></a>
+        <a class="boton" href="/bodega">Discover the process</a>
       </div>
     </div>
 
     <div class="hero__visual">
       <div class="hero__arco">
         <Picture
-          src={pasera}
+          src={camo}
           formats={['webp']}
-          alt="Uva Pedro Ximénez soleándose en la pasera, con Montilla al fondo"
+          alt="Custom camo brimless hat by the Wizard of Hahz"
           width={560}
           height={744}
           fit="cover"
-          quality={40}
+          quality={90}
           widths={[380, 560, 760, 1120]}
           sizes="(max-width: 900px) 92vw, 560px"
           loading="eager"
           fetchpriority="high"
         />
       </div>
-      <span class="pegatina pegatina--mono hero__px">px</span>
-      <span class="pegatina pegatina--persiana hero__cien">100% Pedro Ximénez</span>
+      <span class="pegatina pegatina--mono hero__px">Brimless</span>
+      <span class="pegatina pegatina--persiana hero__cien">100% Hand Made</span>
       <div class="sello hero__sello" aria-hidden="true">
         <svg class="sello__aro" viewBox="0 0 156 156">
           <defs><path id="aro-hero" d="M78,78 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"></path></defs>
-          <text><textPath href="#aro-hero">DESDE 1950 · MONTILLA · SE HACE AL SOL · </textPath></text>
+          <text><textPath href="#aro-hero">SINCE 2026 · NO BRIM HAT · MADE IN ATL · </textPath></text>
         </svg>
         <Image src={escudo} alt="" height={96} />
       </div>
@@ -92,129 +86,26 @@ const pasos = [
     {
       [0, 1].map(() => (
         <div class="cinta__pista" aria-hidden="true">
-          <span class="cinta__grande">Montilla-Moriles</span>
+          <span class="cinta__grande">No Brim Hat</span>
           <Icono nombre="sol" tam={52} />
-          <span class="cinta__cursiva">desde 1950</span>
+          <span class="cinta__cursiva">since 2026</span>
           <Icono nombre="sol" tam={52} />
-          <span class="cinta__grande">Pedro Ximénez</span>
+          <span class="cinta__grande">Wizard of Hahz</span>
           <Icono nombre="sol" tam={52} />
-          <span class="cinta__cursiva">se hace al sol</span>
+          <span class="cinta__cursiva">made in ATL</span>
           <Icono nombre="sol" tam={52} />
         </div>
       ))
     }
   </div>
 
-  <!-- ============================================================ MANIFIESTO + CIFRAS -->
-  <section class="seccion contenedor manifiesto" aria-labelledby="manifiesto-titulo">
-    <p class="antetitulo revela">Nuestra casa · desde 1950</p>
-    <h2 id="manifiesto-titulo" class="manifiesto__frase revela">
-      Fruto de una historia marcada por la constancia en el trabajo, de una variedad de uva y un terreno{" "}
-      <span class="cursiva">hechos el uno para el otro.</span>
-    </h2>
-    <ul class="cifras" role="list">
-      <li class="cifra cifra--albero revela">
-        <span class="cifra__pie">Fundación en Montilla</span>
-        <span class="cifra__num">1950</span>
-      </li>
-      <li class="cifra cifra--caoba revela">
-        <span class="cifra__pie cifra__pie--cursiva">años de solera madre</span>
-        <span class="cifra__num" data-cuenta="30" data-prefijo="+">+30</span>
-      </li>
-      <li class="cifra cifra--foto revela">
-        <Image src={barrica} alt="Botas de roble numeradas en la bodega" widths={[360, 540, 720]} sizes="(max-width: 700px) 92vw, 25vw" />
-        <span class="pegatina cifra__pegatina">Criaderas y soleras</span>
-      </li>
-      <li class="cifra cifra--persiana revela">
-        <span class="cifra__pie">g/l de azúcar natural</span>
-        <span class="cifra__num" data-cuenta="415">415</span>
-      </li>
-    </ul>
-  </section>
-
-  <!-- ============================================================ PROCESO -->
-  <section class="proceso fondo-cal-2" aria-labelledby="proceso-titulo">
-    <div class="proceso__fijo">
-      <div class="contenedor proceso__cabeza">
-        <h2 id="proceso-titulo" class="titular titular--2">Del sol <span class="cursiva">a la solera</span></h2>
-        <div class="proceso__flechas">
-          <button class="boton-icono boton-icono--borde proceso__flecha" type="button" data-anterior aria-label="Paso anterior" aria-controls="proceso-pista">
-            <Icono nombre="flecha-izq" />
-          </button>
-          <button class="boton-icono proceso__flecha proceso__flecha--llena" type="button" data-siguiente aria-label="Paso siguiente" aria-controls="proceso-pista">
-            <Icono nombre="flecha" />
-          </button>
-        </div>
-        <div class="proceso__progreso" aria-hidden="true"><span></span></div>
-      </div>
-      <div class="proceso__marco" data-carrusel data-scroll-x>
-        <ol class="proceso__pista" id="proceso-pista" data-pista role="list" tabindex="0" aria-label="Los cuatro pasos del Pedro Ximénez">
-          {
-            pasos.map((p, i) => (
-              <li class="paso">
-                <div class="paso__visual">
-                  <div class="paso__foto arco--redondo">
-                    <Image src={p.foto} alt={p.alt} widths={[320, 460, 640]} sizes="(max-width: 700px) 78vw, 420px" />
-                  </div>
-                  <span class:list={['pegatina pegatina--viva paso__pegatina', i === 1 && 'pegatina--albero']} style={`--giro:${[-6, 4, -4, 5][i]}deg`}>
-                    {p.pegatina}
-                  </span>
-                </div>
-                <h3 class="paso__titulo">{p.titulo}</h3>
-                <p class="paso__texto">{p.texto}</p>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================================================ BAJADA A LA BODEGA -->
-  <section class="bodega oscuro seccion diferido" aria-labelledby="bodega-titulo">
-    <div class="contenedor bodega__rejilla">
-      <div class="bodega__texto">
-        <p class="antetitulo revela">Criaderas y soleras</p>
-        <h2 id="bodega-titulo" class="titular titular--2 revela">
-          De ambarino <span class="cursiva bodega__cursiva">a azabache.</span>
-        </h2>
-        <p class="lectura revela">
-          Sometidos a crianza para aumentar lentamente su color en las botas. Color que pasa de ambarino a
-          tonalidades casi azabache, con contenidos mínimos en azúcares superiores a los 272 gramos por litro,
-          llegando a alcanzar los 415 gramos por litro una vez envejecido.
-        </p>
-        <div class="crianza revela" aria-hidden="true" data-scroll-x>
-          <div class="crianza__barra">
-            <span class="crianza__carril"><span class="crianza__bola"></span></span>
-          </div>
-          <div class="crianza__etiquetas"><span>Ambarino</span><span>Caoba</span><span>Azabache</span></div>
-        </div>
-        <a class="boton boton--albero revela" href="/produccion">Ver el proceso completo <Icono nombre="flecha" /></a>
-      </div>
-      <div class="bodega__fotos">
-        <Picture
-          src={copas}
-          formats={['webp']}
-          class="bodega__copas"
-          alt="Cuatro catavinos con vinos de ámbar a azabache sobre una bota"
-          widths={[480, 720, 1000, 1280]}
-          sizes="(max-width: 900px) 92vw, 640px"
-        />
-        <div class="bodega__pasillo arco--redondo">
-          <Image src={solera2} alt="Pasillo de botas en la bodega" widths={[240, 360, 480]} sizes="240px" />
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ============================================================ 5 ESSENCES -->
   <section class="esencias seccion diferido" id="cinco-esencias" aria-labelledby="esencias-titulo">
     <div class="contenedor">
-      <p class="antetitulo revela">Gama de autor · 5 Essences</p>
-      <h2 id="esencias-titulo" class="titular titular--1 esencias__titulo revela">Cinco <span class="cursiva">esencias.</span></h2>
+      <p class="antetitulo revela">Trending</p>
+      <h2 id="esencias-titulo" class="titular titular--1 esencias__titulo revela">Top <span class="cursiva">five</span></h2>
       <p class="lectura esencias__entrada revela">
-        Desde mediados del siglo pasado hemos ido evolucionando para lograr desarrollar una gama propia de los vinos
-        generosos de la Denominación de Origen Protegida Montilla-Moriles.
+        Top five hats of the season, hand-made in Atlanta.
       </p>
 
       <div class="bento" data-carrusel>
@@ -242,11 +133,11 @@ const pasos = [
                   <div class="bloque__pie">
                     <span class="precio bloque__precio">{euros((venta ?? v.variaciones[0]!).precio)}</span>
                     {venta ? (
-                      <button class="bloque__anadir" type="button" data-anadir data-sku={venta.id} data-nombre={v.corto} aria-label={`Añadir ${v.corto} a la cesta`}>
-                        Añadir
+                      <button class="bloque__anadir" type="button" data-anadir data-sku={venta.id} data-nombre={v.corto} aria-label={`Add ${v.corto} to cart`}>
+                        Add
                       </button>
                     ) : (
-                      <span class="agotado">Agotado</span>
+                      <span class="agotado">Sold out</span>
                     )}
                   </div>
                   </div>
@@ -255,22 +146,22 @@ const pasos = [
             })
           }
           <li class="bloque bloque--pack" data-producto>
-            <Image src={pack.imagen} alt="Estuche con las cinco botellas 5 Essences" widths={[360, 540, 720]} sizes="(max-width: 700px) 80vw, 25vw" class="bloque__foto" />
+            <Image src={pack.imagen} alt="Gift box with the five 5 Essences bottles" widths={[360, 540, 720]} sizes="(max-width: 700px) 80vw, 25vw" class="bloque__foto" />
             <span class="pegatina pegatina--albero pegatina--viva bloque__pegatina">Pack · {euros(pack.precio)}</span>
             {
               packALaVenta ? (
                 <button class="boton boton--claro bloque__comprar-pack" type="button" data-anadir data-sku={pack.sku} data-nombre={pack.nombre}>
-                  Comprar las cinco
+                  Buy all five
                 </button>
               ) : (
-                <a class="boton boton--claro bloque__comprar-pack" href={`/vinos/${pack.slug}`}>Ver el pack</a>
+                <a class="boton boton--claro bloque__comprar-pack" href={`/vinos/${pack.slug}`}>View the pack</a>
               )
             }
           </li>
         </ul>
         <div class="bento__flechas">
-          <button class="boton-icono boton-icono--borde" type="button" data-anterior aria-label="Vino anterior"><Icono nombre="flecha-izq" /></button>
-          <button class="boton-icono boton-icono--borde" type="button" data-siguiente aria-label="Vino siguiente"><Icono nombre="flecha" /></button>
+          <button class="boton-icono boton-icono--borde" type="button" data-anterior aria-label="Previous wine"><Icono nombre="flecha-izq" /></button>
+          <button class="boton-icono boton-icono--borde" type="button" data-siguiente aria-label="Next wine"><Icono nombre="flecha" /></button>
         </div>
       </div>
     </div>
@@ -280,41 +171,41 @@ const pasos = [
   <section class="marques fondo-cal-2 seccion diferido" aria-labelledby="marques-titulo">
     <div class="contenedor marques__rejilla">
       <div class="marques__texto">
-        <p class="antetitulo revela">Nuestra enseña · Marqués de la Vega</p>
+        <p class="antetitulo revela">Our flagship · ATL Braves</p>
         <h2 id="marques-titulo" class="titular titular--2 revela">
-          <span class="cursiva marques__cursiva">Y el Pedro Ximénez</span> de siempre.
+          <span class="cursiva marques__cursiva">Custom Made In ATL</span> for ATL.
         </h2>
         <p class="lectura revela">
-          El Pedro Ximénez es un vino único en el mundo elaborado en las paseras de nuestra Denominación de Origen.
-          Estos dos son los nuestros.
+          Order your unique Atlanta Braves brimless hat, custom-made by the Wizard of Hahz. Delivered to your door in
+          2-3 weeks. Each hat comes with a pic or video with the Wizard of Hahz delivering your custom hat.
         </p>
-        <a class="boton revela" href="/vinos">Ver los {vinos.length + 1} vinos</a>
+        <a class="boton revela" href="/vinos">See all {vinos.length + 1} hats</a>
       </div>
-      {marques.map((v, i) => <TarjetaVino producto={v} pegatina={i === 0 ? 'La joya de la casa' : undefined} />)}
+      {marques.map((v, i) => <TarjetaVino producto={v} pegatina={i === 0 ? 'The jewel of the house' : undefined} />)}
     </div>
   </section>
 
-  <!-- ============================================================ VISITA -->
+  <!-- ============================================================ VISIT -->
   <section class="visita diferido" aria-labelledby="visita-titulo">
     <Picture
       src={patio}
       formats={['webp']}
       class="visita__foto"
-      alt="Patio del cortijo con las paredes encaladas, el zócalo albero y la torre"
+      alt="Courtyard of the estate with whitewashed walls, the albero baseboard, and the tower"
       widths={[640, 1024, 1440, 2000]}
       sizes="100vw"
     />
     <div class="contenedor visita__caja">
       <div class="visita__tarjeta revela">
-        <p class="antetitulo">Visítanos</p>
-        <h2 id="visita-titulo" class="titular titular--3">La casa, <span class="cursiva">en Montilla.</span></h2>
-        <p class="lectura">Av. del Marqués de la Vega de Armijo, 76<br />14550 Montilla, Córdoba</p>
+        <p class="antetitulo">Follow us</p>
+        <h2 id="visita-titulo" class="titular titular--3">New Drops, <span class="cursiva">Weekly.</span></h2>
+        <p class="lectura">@NoBrimHat</p>
         <div class="visita__acciones">
-          <a class="boton boton--primario boton--pequeno" href="/contacto">Contacto</a>
+          <a class="boton boton--primario boton--pequeno" href="https://www.instagram.com/nobrimhat" rel="noopener" target="_blank">Instagram</a>
           <a
             class="boton boton--pequeno"
             href="https://www.google.com/maps/search/?api=1&query=Av.%20del%20Marqu%C3%A9s%20de%20la%20Vega%20de%20Armijo%2076%2C%2014550%20Montilla"
-            rel="noopener">Cómo llegar <Icono nombre="externo" tam={18} /></a
+            rel="noopener">Get directions <Icono nombre="externo" tam={18} /></a
           >
         </div>
       </div>
@@ -356,7 +247,7 @@ const pasos = [
     line-height: 0.92;
   }
 
-  /* El sol: disco albero detrás de "sol" */
+  /* The sun: albero disc behind "sun" */
   .hero__sol {
     position: absolute;
     left: 1.42em;
@@ -498,7 +389,7 @@ const pasos = [
     }
   }
 
-  /* ---------------------------------------------------------------- cinta */
+  /* ---------------------------------------------------------------- ribbon */
   .hero-cinta {
     padding-block: clamp(10px, calc(1.6vw / var(--zoom)), 24px);
   }
@@ -516,7 +407,7 @@ const pasos = [
     font-size: clamp(2.6rem, calc(6vw / var(--zoom)), 5.6rem);
   }
 
-  /* ---------------------------------------------------------------- manifiesto */
+  /* ---------------------------------------------------------------- manifesto */
   .manifiesto__frase {
     margin-top: 24px;
     max-width: 74rem;
@@ -638,9 +529,9 @@ const pasos = [
     }
   }
 
-  /* ---------------------------------------------------------------- proceso
-     Por defecto: carrusel con scroll-snap y flechas. En escritorio con soporte:
-     la sección se queda fija y el scroll vertical desliza las tarjetas. */
+  /* ---------------------------------------------------------------- process
+     Default: carousel with scroll-snap and arrows. On desktop with support:
+     the section stays fixed and vertical scroll slides the cards. */
   .proceso__fijo {
     padding-block: clamp(72px, calc(8vw / var(--zoom)), 104px);
   }
@@ -806,7 +697,7 @@ const pasos = [
     }
   }
 
-  /* ---------------------------------------------------------------- bodega oscura */
+  /* ---------------------------------------------------------------- dark winery */
   .bodega__rejilla {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 640px);
@@ -827,7 +718,7 @@ const pasos = [
 
   .crianza {
     width: min(100% + 28px, 568px);
-    /* la bola viaja por un carril tan ancho como la barra: se recorta lo que sobra */
+    /* the ball travels along a track as wide as the bar: overflow is clipped */
     overflow-x: clip;
     padding: 8px 14px 0;
     margin: -8px -14px 0;
@@ -949,7 +840,7 @@ const pasos = [
     transition: background-color 0.6s var(--curva);
   }
 
-  /* El color del vino inunda la sección al pasar por su bloque */
+  /* The wine's color floods the section when hovering over its block */
   .esencias:has(.bloque--am:hover) {
     background: color-mix(in srgb, var(--am) 9%, var(--cal));
   }
@@ -1011,7 +902,7 @@ const pasos = [
     transition: transform 0.45s var(--curva);
   }
 
-  /* Estrecho: la botella junto al monograma y el texto debajo, a todo el ancho. */
+  /* Narrow: bottle next to the monogram and text below, full width. */
   .bloque__interior {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1026,7 +917,7 @@ const pasos = [
     flex: 1;
   }
 
-  /* Ancho: texto a la izquierda y la botella en su columna, de arriba abajo. Nunca se tapan. */
+  /* Wide: text on the left and the bottle in its column, top to bottom. Never overlapping. */
   @container (min-width: 440px) {
     .bloque__interior {
       grid-template-areas:
@@ -1221,7 +1112,7 @@ const pasos = [
     }
   }
 
-  /* Móvil: carrusel horizontal con scroll-snap */
+  /* Mobile: horizontal carousel with scroll-snap */
   @media (max-width: 700px) {
     .bento {
       margin-right: calc(var(--margen) * -1);
@@ -1285,7 +1176,7 @@ const pasos = [
     }
   }
 
-  /* ---------------------------------------------------------------- visita */
+  /* ---------------------------------------------------------------- visit */
   .visita {
     position: relative;
     min-height: 640px;

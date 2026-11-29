@@ -4,7 +4,7 @@ import vercel from '@astrojs/vercel';
 import node from '@astrojs/node';
 
 export default defineConfig({
-  site: 'https://bodegasgalanportero.com',
+  site: 'https://nobrimhat.com',
   // Paginas estaticas por defecto; las que leen precios, sesion o pedidos
   // declaran `export const prerender = false` y se sirven al momento.
   // Se publica en Vercel (que define VERCEL=1 al compilar). En local, servidor Node
@@ -22,8 +22,8 @@ export default defineConfig({
     allowedDomains: [
       { hostname: 'localhost' },
       { hostname: '127.0.0.1' },
-      { hostname: 'bodegasgalanportero.com', protocol: 'https' },
-      { hostname: 'www.bodegasgalanportero.com', protocol: 'https' },
+      { hostname: 'nobrimhat.com', protocol: 'https' },
+      { hostname: 'www.nobrimhat.com', protocol: 'https' },
       // Previsualizaciones de Vercel (proyecto-git-rama-equipo.vercel.app).
       { hostname: '*.vercel.app', protocol: 'https' },
     ],
