@@ -3,21 +3,64 @@ import Icono from './Icono.astro';
 import LineasCesta from './LineasCesta.astro';
 ---
 
-<dialog class="cesta" data-cesta aria-labelledby="cesta-titulo">
+<dialog
+  class="cesta"
+  data-cesta
+  aria-labelledby="cesta-titulo"
+>
   <div class="cesta__panel">
+
     <header class="cesta__cabeza">
-      <h2 id="cesta-titulo" class="cesta__titulo">Tu <span class="cursiva">cesta</span></h2>
-      <button class="boton-icono boton-icono--borde" type="button" data-cerrar-cesta aria-label="Cerrar la cesta">
+
+      <h2
+        id="cesta-titulo"
+        class="cesta__titulo"
+      >
+        Your <span class="cursiva">cart</span>
+      </h2>
+
+      <button
+        class="boton-icono boton-icono--borde"
+        type="button"
+        data-cerrar-cesta
+        aria-label="Close shopping cart"
+      >
         <Icono nombre="cerrar" tam={22} />
       </button>
+
     </header>
+
     <LineasCesta modo="panel" />
+
   </div>
 </dialog>
 
-<div class="aviso-cesta" data-aviso-cesta role="status" aria-live="polite" hidden>
-  <span class="aviso-cesta__texto"><span class="aviso-cesta__sub">Añadido a la cesta</span><strong data-aviso-nombre></strong></span>
-  <button class="boton boton--albero boton--pequeno" type="button" data-abrir-cesta>Ver cesta</button>
+<div
+  class="aviso-cesta"
+  data-aviso-cesta
+  role="status"
+  aria-live="polite"
+  hidden
+>
+
+  <span class="aviso-cesta__texto">
+
+    <span class="aviso-cesta__sub">
+      Added to your cart
+    </span>
+
+    <strong data-aviso-nombre></strong>
+
+  </span>
+
+  <button
+    class="boton boton--albero boton--pequeno"
+    type="button"
+    data-abrir-cesta
+  >
+    View Cart
+  </button>
+
 </div>
 
 <script>
@@ -46,6 +89,7 @@ import LineasCesta from './LineasCesta.astro';
     .cesta[open] {
       animation: cesta-entra 0.45s var(--curva);
     }
+
     .cesta[open]::backdrop {
       animation: velo 0.35s ease;
     }
@@ -98,6 +142,10 @@ import LineasCesta from './LineasCesta.astro';
     background: var(--hierro);
     color: var(--cal);
     box-shadow: 0 14px 36px rgba(23, 20, 18, 0.3);
+  }
+
+  .aviso-cesta[hidden] {
+    display: none !important;
   }
 
   .aviso-cesta:not([hidden]) {

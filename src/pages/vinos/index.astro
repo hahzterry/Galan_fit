@@ -8,109 +8,362 @@ import { ENVIO_GRATIS_DESDE } from '../../data/vinos';
 export const prerender = false;
 
 const { vinos, pack } = await catalogo();
-const orden = [...vinos.filter((v) => v.gama === 'Marqués de la Vega'), ...vinos.filter((v) => v.gama === '5 Essences')];
+
+const orden = [
+  ...vinos.filter((v) => v.gama === 'Marqués de la Vega'),
+  ...vinos.filter((v) => v.gama === '5 Essences'),
+];
 
 const filtros = [
-  { id: 'todos', texto: 'Todos' },
-  { id: 'pedro-ximenez', texto: 'Pedro Ximénez' },
-  { id: '5-essences', texto: '5 Essences' },
-  { id: 'secos', texto: 'Secos' },
-  { id: 'dulces', texto: 'Dulces' },
-  { id: 'packs', texto: 'Packs' },
+  { id: 'todos', texto: 'All Hats' },
+  { id: 'pedro-ximenez', texto: 'Signature Hats' },
+  { id: '5-essences', texto: 'Streetwear' },
+  { id: 'secos', texto: 'Limited Edition' },
+  { id: 'dulces', texto: 'Trending' },
+  { id: 'packs', texto: 'Collections' },
 ];
+
 const total = orden.length + 1;
+
+const freeShippingThreshold = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+}).format(ENVIO_GRATIS_DESDE);
 ---
 
 <Base
-  titulo="Nuestros vinos"
-  descripcion="Compra online los vinos de Bodegas Galán Portero: Pedro Ximénez Solera Fundador, Cosecha, la gama 5 Essences y el pack. Envío gratis a península desde 100 €."
+  titulo="Shop Brimless Hats | No Brim Hat"
+  descripcion="Shop exclusive handmade brimless hats from No Brim Hat. Individually customized in Atlanta by the Wizard of Hahz. Discover signature designs, limited edition streetwear, and exclusive hat collections. Free eligible U.S. shipping on orders of $100 or more."
 >
-  <section class="catalogo contenedor" aria-labelledby="catalogo-titulo">
+  <section
+    class="catalogo contenedor"
+    aria-labelledby="catalogo-titulo"
+  >
     <header class="catalogo__cabeza">
       <div>
-        <p class="antetitulo">Tienda online · <span style="white-space: nowrap">D.O.P. Montilla-Moriles</span></p>
-        <h1 id="catalogo-titulo" class="titular titular--1 catalogo__titulo">Nuestros <span class="cursiva">vinos.</span></h1>
+        <p class="antetitulo">
+          Exclusive Streetwear ·
+          <span style="white-space: nowrap">
+            Handmade in Atlanta
+          </span>
+        </p>
+
+        <h1
+          id="catalogo-titulo"
+          class="titular titular--1 catalogo__titulo"
+        >
+          Our <span class="cursiva">hats.</span>
+        </h1>
       </div>
+
       <p class="lectura catalogo__entrada">
-        Dos Pedro Ximénez de la casa y cinco generosos que puedes catar juntos en un solo pack. Todos se crían en
-        nuestra bodega de Montilla.
+        All style. Zero brim. Discover our exclusive collection
+        of handcrafted brimless hats, individually customized
+        in Atlanta by the Wizard of Hahz. Not just a hat.
+        A statement.
       </p>
     </header>
 
-    <div class="filtros" data-filtros role="group" aria-label="Filtrar vinos" data-scroll-x>
+    <div
+      class="filtros"
+      data-filtros
+      role="group"
+      aria-label="Filter hats"
+      data-scroll-x
+    >
       {
         filtros.map((f, i) => (
-          <button class="filtro" type="button" data-filtro={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <button
+            class="filtro"
+            type="button"
+            data-filtro={f.id}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
             {f.texto}
           </button>
         ))
       }
-      <p class="filtros__cuenta" data-cuenta-filtro aria-live="polite">{total} vinos</p>
+
+      <p
+        class="filtros__cuenta"
+        data-cuenta-filtro
+        aria-live="polite"
+      >
+        {total} {total === 1 ? 'product' : 'products'}
+      </p>
     </div>
 
-    <h2 class="oculto-visual">Vinos a la venta</h2>
-    <ul class="rejilla" role="list" data-rejilla>
-      {orden.map((v, i) => <li><TarjetaVino producto={v} prioridad={i < 4} pegatina={i === 0 ? 'La joya de la casa' : undefined} /></li>)}
-      <li><TarjetaVino producto={pack} pegatina="Las cinco juntas" /></li>
+    <h2 class="oculto-visual">
+      Shop All Brimless Hats
+    </h2>
+
+    <ul
+      class="rejilla"
+      role="list"
+      data-rejilla
+    >
+      {
+        orden.map((v, i) => (
+          <li
+            data-collection={v.gama}
+            data-style={v.estilo}
+            data-bundle="false"
+          >
+            <TarjetaVino
+              producto={v}
+              prioridad={i < 4}
+              pegatina={
+                i === 0
+                  ? 'Signature Edition'
+                  : undefined
+              }
+            />
+          </li>
+        ))
+      }
+
+      <li
+        data-collection={pack.gama}
+        data-style="Collection"
+        data-bundle="true"
+      >
+        <TarjetaVino
+          producto={pack}
+          pegatina="Exclusive 4 Pack"
+        />
+      </li>
     </ul>
   </section>
 
   <div class="zocalo catalogo__zocalo">
     <div class="contenedor catalogo__zocalo-interior">
+
       <Icono nombre="sol" tam={36} />
-      <p><strong>Envío gratis a península</strong> <span class="cursiva">desde {ENVIO_GRATIS_DESDE}&nbsp;€.</span></p>
-      <a class="boton boton--primario boton--pequeno" href="/cesta">Ver la cesta</a>
+
+      <p>
+        <strong>Free U.S. shipping</strong>
+
+        <span class="cursiva">
+          on eligible orders of {freeShippingThreshold} or more.
+        </span>
+      </p>
+
+      <a
+        class="boton boton--primario boton--pequeno"
+        href="/cesta"
+      >
+        View Shopping Cart
+      </a>
+
     </div>
   </div>
 </Base>
 
 <script>
   function montarFiltros() {
-    const caja = document.querySelector<HTMLElement>('[data-filtros]');
-    const rejilla = document.querySelector<HTMLElement>('[data-rejilla]');
+
+    const caja =
+      document.querySelector<HTMLElement>(
+        '[data-filtros]'
+      );
+
+    const rejilla =
+      document.querySelector<HTMLElement>(
+        '[data-rejilla]'
+      );
+
     if (!caja || !rejilla) return;
-    const botones = [...caja.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
-    const cuenta = caja.querySelector<HTMLElement>('[data-cuenta-filtro]')!;
+
+    // Prevent duplicate event listeners during Astro navigation.
+    if (caja.dataset.initialized === 'true') return;
+
+    caja.dataset.initialized = 'true';
+
+    const botones = [
+      ...caja.querySelectorAll<HTMLButtonElement>(
+        '[data-filtro]'
+      ),
+    ];
+
+    const cuenta =
+      caja.querySelector<HTMLElement>(
+        '[data-cuenta-filtro]'
+      );
+
+    if (!cuenta) return;
 
     const aplicar = (id: string) => {
+
       const cambiar = () => {
+
         let n = 0;
-        for (const li of rejilla.children as HTMLCollectionOf<HTMLElement>) {
-          const tipos = li.querySelector<HTMLElement>('[data-tipos]')?.dataset.tipos?.split(' ') ?? [];
-          const ver = id === 'todos' || tipos.includes(id);
+
+        for (
+          const li of
+          rejilla.children as HTMLCollectionOf<HTMLElement>
+        ) {
+
+          const collection = li.dataset.collection;
+
+          const style = li.dataset.style;
+
+          const isBundle = li.dataset.bundle === 'true';
+
+          let ver = false;
+
+          switch (id) {
+
+            // Display all products.
+            case 'todos':
+              ver = true;
+              break;
+
+            // Display signature and premium hats.
+            case 'pedro-ximenez':
+              ver =
+                !isBundle &&
+                collection === 'Marqués de la Vega';
+              break;
+
+            // Display the streetwear collection.
+            case '5-essences':
+              ver =
+                collection === '5 Essences';
+              break;
+
+            // Display limited edition hats.
+            case 'secos':
+              ver =
+                !isBundle &&
+                style === 'Limited Edition';
+              break;
+
+            // Display trending hats.
+            case 'dulces':
+              ver =
+                !isBundle &&
+                style === 'Trending on TikTok';
+              break;
+
+            // Display exclusive hat bundles.
+            case 'packs':
+              ver = isBundle;
+              break;
+
+            default:
+              ver = true;
+          }
+
           li.hidden = !ver;
+
           if (ver) n++;
+
         }
-        for (const b of botones) b.setAttribute('aria-pressed', String(b.dataset.filtro === id));
-        cuenta.textContent = `${n} ${n === 1 ? 'vino' : 'vinos'}`;
+
+        for (const b of botones) {
+
+          b.setAttribute(
+            'aria-pressed',
+            String(b.dataset.filtro === id)
+          );
+
+        }
+
+        cuenta.textContent =
+          `${n} ${n === 1 ? 'product' : 'products'}`;
+
       };
-      // Las tarjetas se recolocan animadas donde el navegador lo sabe hacer.
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (document.startViewTransition && !reduce) document.startViewTransition(cambiar);
-      else cambiar();
+
+      // Animate product filtering when supported.
+      const reduce = matchMedia(
+        '(prefers-reduced-motion: reduce)'
+      ).matches;
+
+      if (document.startViewTransition && !reduce) {
+
+        document.startViewTransition(cambiar);
+
+      } else {
+
+        cambiar();
+
+      }
+
     };
 
     caja.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filtro]');
+
+      const b = (
+        e.target as HTMLElement
+      ).closest<HTMLButtonElement>(
+        '[data-filtro]'
+      );
+
       if (!b) return;
-      aplicar(b.dataset.filtro!);
-      history.replaceState(history.state, '', b.dataset.filtro === 'todos' ? location.pathname : `#${b.dataset.filtro}`);
+
+      const filterId = b.dataset.filtro;
+
+      if (!filterId) return;
+
+      aplicar(filterId);
+
+      history.replaceState(
+        history.state,
+        '',
+        filterId === 'todos'
+          ? location.pathname + location.search
+          : `#${filterId}`
+      );
+
     });
 
+    // Restore the selected filter from the URL.
     const inicial = location.hash.slice(1);
-    if (botones.some((b) => b.dataset.filtro === inicial)) aplicar(inicial);
+
+    if (
+      botones.some(
+        (b) => b.dataset.filtro === inicial
+      )
+    ) {
+
+      aplicar(inicial);
+
+    }
+
   }
-  document.addEventListener('astro:page-load', montarFiltros);
+
+  // Initialize on the first page load.
+  montarFiltros();
+
+  // Reinitialize after Astro page navigation.
+  document.addEventListener(
+    'astro:page-load',
+    montarFiltros
+  );
 </script>
 
 <style>
+
   .catalogo {
-    padding-block: clamp(32px, calc(5vw / var(--zoom)), 72px) clamp(64px, calc(8vw / var(--zoom)), 112px);
+    padding-block:
+      clamp(
+        32px,
+        calc(5vw / var(--zoom)),
+        72px
+      )
+      clamp(
+        64px,
+        calc(8vw / var(--zoom)),
+        112px
+      );
   }
 
   .catalogo__cabeza {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 26rem);
     align-items: end;
     gap: 24px 48px;
   }
@@ -124,7 +377,11 @@ const total = orden.length + 1;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-top: clamp(28px, calc(4vw / var(--zoom)), 48px);
+    margin-top: clamp(
+      28px,
+      calc(4vw / var(--zoom)),
+      48px
+    );
   }
 
   .filtro {
@@ -135,6 +392,7 @@ const total = orden.length + 1;
     background: transparent;
     font-size: 0.9375rem;
     font-weight: 700;
+
     transition:
       background-color 0.2s,
       border-color 0.2s,
@@ -161,8 +419,13 @@ const total = orden.length + 1;
 
   .rejilla {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(12px, calc(2vw / var(--zoom)), 24px);
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+    gap: clamp(
+      12px,
+      calc(2vw / var(--zoom)),
+      24px
+    );
     margin-top: 32px;
     list-style: none;
     padding: 0;
@@ -170,6 +433,11 @@ const total = orden.length + 1;
 
   .rejilla > li {
     display: flex;
+  }
+
+  /* Ensure filtered products are completely hidden. */
+  .rejilla > li[hidden] {
+    display: none !important;
   }
 
   .rejilla > li > :global(.tarjeta) {
@@ -182,7 +450,13 @@ const total = orden.length + 1;
     align-items: center;
     gap: 16px 24px;
     padding-block: 28px;
-    font-size: clamp(1.4rem, calc(2.4vw / var(--zoom)), 2.2rem);
+
+    font-size: clamp(
+      1.4rem,
+      calc(2.4vw / var(--zoom)),
+      2.2rem
+    );
+
     font-weight: 800;
     letter-spacing: -0.03em;
   }
@@ -192,18 +466,25 @@ const total = orden.length + 1;
   }
 
   @media (max-width: 1100px) {
+
     .rejilla {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
     }
+
   }
 
   @media (max-width: 800px) {
+
     .catalogo__cabeza {
       grid-template-columns: 1fr;
     }
+
     .rejilla {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
     }
+
     .filtros {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -211,9 +492,11 @@ const total = orden.length + 1;
       padding-right: var(--margen);
       scrollbar-width: none;
     }
+
     .filtro {
       flex-shrink: 0;
     }
+
     .filtros__cuenta {
       position: absolute;
       width: 1px;
@@ -221,5 +504,7 @@ const total = orden.length + 1;
       overflow: hidden;
       clip: rect(0 0 0 0);
     }
+
   }
+
 </style>
