@@ -363,7 +363,7 @@ export const products: Product[] = [
         id: 335,
         cantidad: BOTELLA,
         etiqueta: 'NBH',
-        formato: 'Won't last long',
+        formato: "Won't last long",
         precio: 88,
       },
     ],
