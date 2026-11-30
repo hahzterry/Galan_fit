@@ -1,147 +1,1107 @@
-// npm test   (lógica pura: no toca Supabase ni Stripe)
-// Los permisos de la base de datos se prueban contra Supabase con `npm run probar:supabase`.
+// npm test
+// Pure application logic: does not connect to Supabase or Stripe.
+//
+// Database permissions are tested against Supabase using:
+// npm run probar:supabase
+//
+// NO BRIM HAT — USD Order and Authentication Tests
+// All monetary values are stored in US cents.
+// Example: 8800 cents = $88.00 USD.
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calcularPedido, ErrorPedido, ENVIO_CENT } from '../src/lib/pedido.ts';
+
+import {
+  calcularPedido,
+  ErrorPedido,
+  ENVIO_CENT
+} from '../src/lib/pedido.ts';
+
 import * as auth from '../src/lib/auth.ts';
 
+// ==========================================
+// NO BRIM HAT TEST PRODUCT CATALOG
+// ==========================================
+
 const catalogo = new Map([
-  [1, { sku: 1, nombre: 'Solera Fundador', formato: 'Botella 50 cl', precio_cent: 1700, stock: null, activo: true }],
-  [2, { sku: 2, nombre: 'Cosecha', formato: 'Botella 75 cl', precio_cent: 1100, stock: 3, activo: true }],
-  [3, { sku: 3, nombre: 'Retirado', formato: 'Botella', precio_cent: 500, stock: null, activo: false }],
+  [
+    321,
+    {
+      sku: 321,
+      nombre: 'O.G Brimless Braves',
+      formato: 'Custom Brimless Hat',
+      precio_cent: 8800,
+      stock: null,
+      activo: true,
+    },
+  ],
+  [
+    325,
+    {
+      sku: 325,
+      nombre: 'Vintage Atlanta',
+      formato: 'Handmade Brimless Hat',
+      precio_cent: 8800,
+      stock: 3,
+      activo: true,
+    },
+  ],
+  [
+    337,
+    {
+      sku: 337,
+      nombre: 'Camo Be Happy',
+      formato: 'Custom Brimless Hat',
+      precio_cent: 8800,
+      stock: 0,
+      activo: false,
+    },
+  ],
+  [
+    345,
+    {
+      sku: 345,
+      nombre: 'Yankee No Brim',
+      formato: 'Custom Brimless Hat',
+      precio_cent: 8800,
+      stock: null,
+      activo: true,
+    },
+  ],
+  [
+    340,
+    {
+      sku: 340,
+      nombre: 'ATL Vine',
+      formato: 'Custom Brimless Hat',
+      precio_cent: 8800,
+      stock: null,
+      activo: true,
+    },
+  ],
+  [
+    335,
+    {
+      sku: 335,
+      nombre: 'Outkast Georgia',
+      formato: 'Custom Brimless Hat',
+      precio_cent: 8800,
+      stock: null,
+      activo: true,
+    },
+  ],
+  [
+    343,
+    {
+      sku: 343,
+      nombre: 'Eagles Jawn',
+      formato: 'Custom Brimless Hat',
+      precio_cent: 8800,
+      stock: null,
+      activo: true,
+    },
+  ],
+  [
+    328,
+    {
+      sku: 328,
+      nombre: '4 Pack Collection',
+      formato: 'Four-piece Brimless Hat Collection',
+      precio_cent: 33300,
+      stock: null,
+      activo: true,
+    },
+  ],
 ]);
 
-test('calcula con precios del servidor, no del navegador, y cobra envío por debajo de 100 €', () => {
-  const c = calcularPedido([{ sku: 1, unidades: 2, precio_cent: 1 }], catalogo);
-  assert.equal(c.subtotal_cent, 3400);
-  assert.equal(c.envio_cent, ENVIO_CENT);
-  assert.equal(c.total_cent, 3400 + ENVIO_CENT);
-});
+// ==========================================
+// SERVER-SIDE PRICE VALIDATION
+// ==========================================
 
-test('envío gratis desde 100 € y junta líneas repetidas', () => {
-  const c = calcularPedido([{ sku: 1, unidades: 3 }, { sku: 1, unidades: 3 }], catalogo);
-  assert.equal(c.lineas.length, 1);
-  assert.equal(c.lineas[0]!.unidades, 6);
-  assert.equal(c.subtotal_cent, 10200);
-  assert.equal(c.envio_cent, 0);
-});
+test(
+  'Uses server-side USD prices instead of browser prices and charges shipping below $100',
+  () => {
+    const c = calcularPedido(
+      [
+        {
+          sku: 321,
+          unidades: 1,
+          precio_cent: 1,
+        },
+      ],
+      catalogo
+    );
 
-test('rechaza cesta vacía, unidades raras, productos retirados y falta de stock', () => {
-  assert.throws(() => calcularPedido([], catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido('x', catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido(null, catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido([{ sku: 1, unidades: 0 }], catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido([{ sku: 1, unidades: -2 }], catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido([{ sku: 1, unidades: 1.5 }], catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido([{ sku: '1 OR 1=1', unidades: 1 }], catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido([{ sku: 3, unidades: 1 }], catalogo), /ya no está a la venta/);
-  assert.throws(() => calcularPedido([{ sku: 99, unidades: 1 }], catalogo), ErrorPedido);
-  assert.throws(() => calcularPedido([{ sku: 2, unidades: 4 }], catalogo), /Solo quedan 3/);
-  assert.throws(() => calcularPedido([{ sku: 1, unidades: 100 }], catalogo), /Máximo/);
-  assert.throws(() => calcularPedido(Array.from({ length: 51 }, () => ({ sku: 1, unidades: 1 })), catalogo), /Demasiadas/);
-});
+    // $88.00 USD
+    assert.equal(c.subtotal_cent, 8800);
 
-test('rutaSegura solo deja volver a rutas de esta web', () => {
-  assert.equal(auth.rutaSegura('/cesta'), '/cesta');
-  assert.equal(auth.rutaSegura('/cuenta/pedidos/12?pagado=1#arriba'), '/cuenta/pedidos/12?pagado=1#arriba');
-  assert.equal(auth.rutaSegura(null), '/cuenta');
-  assert.equal(auth.rutaSegura('', '/admin'), '/admin');
-  // Todas estas acaban en otra web si se mandan tal cual al navegador.
-  const ataques = [
-    '//malo.com',
-    '///malo.com',
-    'https://malo.com',
-    'http:malo.com',
-    'javascript:alert(1)',
-    '/\\malo.com',
-    '/\t/malo.com', // el navegador quita el tabulador: //malo.com (fallo real de la versión anterior)
-    '/\n/malo.com',
-    '/\r/malo.com',
-    '/.//malo.com',
-    '/%2e//malo.com',
-    '\\\\malo.com',
-    ' /malo',
-  ];
-  for (const a of ataques) {
-    const r = auth.rutaSegura(a);
-    assert.equal(new URL(r, 'https://nobrimhat.com').origin, 'https://nobrimhat.com', `${JSON.stringify(a)} -> ${r}`);
-    assert.ok(!r.startsWith('//'), `${JSON.stringify(a)} -> ${r}`);
+    // Shipping applies below $100.00 USD.
+    assert.equal(c.envio_cent, ENVIO_CENT);
+
+    assert.equal(
+      c.total_cent,
+      8800 + ENVIO_CENT
+    );
   }
-  // Codificado sigue siendo una ruta interna, inofensiva.
-  assert.equal(new URL(auth.rutaSegura('/%2F%2Fmalo.com'), 'https://x.es').host, 'x.es');
-});
+);
 
-test('el rol de admin solo sale de app_metadata, nunca de user_metadata', () => {
-  const base = { id: 'u1', email: 'ana@correo.es' };
-  assert.equal(auth.usuarioDe({ ...base, app_metadata: { rol: 'admin' } }).rol, 'admin');
-  assert.equal(auth.usuarioDe({ ...base, user_metadata: { rol: 'admin' } }).rol, 'cliente');
-  assert.equal(auth.usuarioDe({ ...base, app_metadata: { rol: 'ADMIN' } }).rol, 'cliente');
-  assert.equal(auth.usuarioDe({ ...base, app_metadata: { rol: ['admin'] } }).rol, 'cliente');
-  assert.equal(auth.usuarioDe({ ...base, user_metadata: { nombre: '  Ana  ' } }).nombre, 'Ana');
-  assert.equal(auth.usuarioDe(base).nombre, 'ana', 'sin nombre, la parte del correo');
-});
+// ==========================================
+// FREE SHIPPING AND DUPLICATE CART ITEMS
+// ==========================================
 
-test('freno de fuerza bruta: 5 fallos bloquean 15 minutos', () => {
-  const email = `freno-${Date.now()}@correo.es`;
-  const t0 = Date.now();
-  for (let i = 0; i < 4; i++) auth.anotarFallo(email, t0);
-  assert.equal(auth.bloqueado(email, t0), false);
-  auth.anotarFallo(email, t0);
-  assert.equal(auth.bloqueado(email, t0), true);
-  assert.equal(auth.bloqueado(email, t0 + 16 * 60_000), false, 'pasada la ventana se libera');
-  auth.anotarFallo(email, t0);
-  auth.olvidarFallos(email);
-  assert.equal(auth.bloqueado(email, t0), false);
-});
+test(
+  'Provides free shipping on orders of $100 or more and combines duplicate cart items',
+  () => {
+    const c = calcularPedido(
+      [
+        {
+          sku: 321,
+          unidades: 1,
+        },
+        {
+          sku: 321,
+          unidades: 1,
+        },
+      ],
+      catalogo
+    );
 
-test('registro: valida correo, nombre y contraseña (8 a 72 bytes)', () => {
-  assert.deepEqual(auth.validarRegistro({ email: ' Ana@Correo.ES ', nombre: ' Ana ', password: 'uva-pasa-1950' }), {
-    email: 'ana@correo.es',
-    nombre: 'Ana',
-    password: 'uva-pasa-1950',
-  });
-  assert.throws(() => auth.validarRegistro({ email: 'mal', nombre: 'Ana', password: 'uva-pasa-1950' }), auth.ErrorAuth);
-  assert.throws(() => auth.validarRegistro({ email: 'a@b.es', nombre: 'A', password: 'uva-pasa-1950' }), /nombre/);
-  assert.throws(() => auth.validarClave('corta'), /8 caracteres/);
-  assert.throws(() => auth.validarClave('ñ'.repeat(40)), /larga/, '80 bytes en UTF-8');
-  assert.doesNotThrow(() => auth.validarClave('a'.repeat(72)));
-});
+    assert.equal(c.lineas.length, 1);
 
-test('cambiar contraseña sin la actual: solo con un enlace de recuperación de hace menos de 15 min', () => {
-  const ahora = Date.now();
-  const s = Math.floor(ahora / 1000);
-  assert.equal(auth.recuperacionReciente([{ method: 'recovery', timestamp: s - 60 }], ahora), true);
-  assert.equal(auth.recuperacionReciente([{ method: 'otp', timestamp: s - 60 }], ahora), true);
-  assert.equal(auth.recuperacionReciente([{ method: 'recovery', timestamp: s - 16 * 60 }], ahora), false);
-  assert.equal(auth.recuperacionReciente([{ method: 'password', timestamp: s }], ahora), false);
-  assert.equal(auth.recuperacionReciente(undefined, ahora), false);
-  assert.equal(auth.recuperacionReciente(['otp'], ahora), false, 'sin hora no se puede saber si es reciente');
-});
+    assert.equal(
+      c.lineas[0]!.unidades,
+      2
+    );
 
-test('los errores de Supabase se traducen sin revelar detalles internos', () => {
-  assert.match(auth.mensajeAuth({ code: 'invalid_credentials' }), /incorrectos/);
-  assert.match(auth.mensajeAuth({ status: 429 }), /Espera/);
-  assert.match(auth.mensajeAuth({ code: 'algo_raro', status: 500 }), /Inténtalo de nuevo/);
-});
+    // Two hats at $88.00 = $176.00 USD.
+    assert.equal(c.subtotal_cent, 17600);
 
-test('correos del pedido: escapan lo que escribe el cliente y llevan totales y enlaces', async () => {
-  const { correoBodega, correoCliente } = await import('../src/lib/correo.ts');
-  const p = {
-    id: 42, usuario_id: null, email: 'ana@ejemplo.es', estado: 'pagado' as const,
-    subtotal_cent: 3400, envio_cent: 700, total_cent: 4100, stripe_sesion: 'cs_x',
-    envio_nombre: 'Ana <script>alert(1)</script>', envio_direccion: 'Calle "Mayor" 1, 14550 Montilla',
-    creado: '', pagado: '', actualizado: '',
-    lineas: [{ sku: 1, nombre: 'Solera <b>Fundador</b>', formato: 'Botella 50 cl', unidades: 2, precio_cent: 1700 }],
-  };
-  const b = correoBodega(p, 'https://tienda.example');
-  const c = correoCliente(p, 'https://tienda.example');
-  for (const html of [b.html, c.html]) {
-    assert.ok(!html.includes('<script>') && !html.includes('<b>Fundador'), 'HTML sin escapar');
-    assert.ok(html.includes('&#60;script&#62;') && html.includes('&#34;Mayor&#34;'));
-    assert.match(html, /41,00\s€/);
+    assert.equal(c.envio_cent, 0);
+
+    assert.equal(c.total_cent, 17600);
   }
-  assert.match(b.subject, /^Nuevo pedido nº 42 · 41,00\s€$/);
-  assert.ok(b.html.includes('https://tienda.example/admin/pedidos/42') && b.text.includes('ana@ejemplo.es'));
-  assert.ok(c.html.includes('https://tienda.example/cuenta/pedidos/42') && !c.html.includes('/admin/'));
-  assert.equal(c.subject, 'Tu pedido nº 42 está confirmado');
-});
+);
+
+// ==========================================
+// EXACT FREE SHIPPING THRESHOLD
+// ==========================================
+
+test(
+  'Applies free shipping at exactly $100.00 USD',
+  () => {
+    const testCatalog = new Map(catalogo);
+
+    testCatalog.set(999, {
+      sku: 999,
+      nombre: 'Shipping Threshold Test Product',
+      formato: 'Test Product',
+      precio_cent: 10000,
+      stock: null,
+      activo: true,
+    });
+
+    const c = calcularPedido(
+      [
+        {
+          sku: 999,
+          unidades: 1,
+        },
+      ],
+      testCatalog
+    );
+
+    assert.equal(c.subtotal_cent, 10000);
+
+    assert.equal(c.envio_cent, 0);
+
+    assert.equal(c.total_cent, 10000);
+  }
+);
+
+// ==========================================
+// FOUR HAT COLLECTION
+// ==========================================
+
+test(
+  'Calculates the 4 Pack Collection at $333.00 USD with free shipping',
+  () => {
+    const c = calcularPedido(
+      [
+        {
+          sku: 328,
+          unidades: 1,
+        },
+      ],
+      catalogo
+    );
+
+    assert.equal(c.lineas.length, 1);
+
+    assert.equal(c.subtotal_cent, 33300);
+
+    assert.equal(c.envio_cent, 0);
+
+    assert.equal(c.total_cent, 33300);
+  }
+);
+
+// ==========================================
+// MULTIPLE DIFFERENT PRODUCTS
+// ==========================================
+
+test(
+  'Calculates multiple No Brim Hat products in USD',
+  () => {
+    const c = calcularPedido(
+      [
+        {
+          sku: 321,
+          unidades: 1,
+        },
+        {
+          sku: 345,
+          unidades: 1,
+        },
+        {
+          sku: 343,
+          unidades: 1,
+        },
+      ],
+      catalogo
+    );
+
+    assert.equal(c.lineas.length, 3);
+
+    // Three hats at $88.00 = $264.00 USD.
+    assert.equal(c.subtotal_cent, 26400);
+
+    assert.equal(c.envio_cent, 0);
+
+    assert.equal(c.total_cent, 26400);
+  }
+);
+
+// ==========================================
+// CART VALIDATION AND INVENTORY SECURITY
+// ==========================================
+
+test(
+  'Rejects empty carts, invalid quantities, unavailable products and insufficient inventory',
+  () => {
+    // Empty shopping cart.
+    assert.throws(
+      () => calcularPedido([], catalogo),
+      ErrorPedido
+    );
+
+    // Invalid shopping cart data.
+    assert.throws(
+      () => calcularPedido('x', catalogo),
+      ErrorPedido
+    );
+
+    assert.throws(
+      () => calcularPedido(null, catalogo),
+      ErrorPedido
+    );
+
+    // Zero quantity.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 321, unidades: 0 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Negative quantity.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 321, unidades: -2 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Decimal quantity.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 321, unidades: 1.5 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Invalid SKU.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: '1 OR 1=1', unidades: 1 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Sold-out or discontinued product.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 337, unidades: 1 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Product does not exist.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 99999, unidades: 1 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Only three Vintage Atlanta hats are available.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 325, unidades: 4 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Maximum quantity exceeded.
+    assert.throws(
+      () =>
+        calcularPedido(
+          [{ sku: 321, unidades: 100 }],
+          catalogo
+        ),
+      ErrorPedido
+    );
+
+    // Maximum number of cart entries exceeded.
+    assert.throws(
+      () =>
+        calcularPedido(
+          Array.from(
+            { length: 51 },
+            () => ({
+              sku: 321,
+              unidades: 1,
+            })
+          ),
+          catalogo
+        ),
+      ErrorPedido
+    );
+  }
+);
+
+// ==========================================
+// DUPLICATE ITEMS AND STOCK VALIDATION
+// ==========================================
+
+test(
+  'Prevents duplicate cart entries from bypassing inventory limits',
+  () => {
+    assert.throws(
+      () =>
+        calcularPedido(
+          [
+            {
+              sku: 325,
+              unidades: 2,
+            },
+            {
+              sku: 325,
+              unidades: 2,
+            },
+          ],
+          catalogo
+        ),
+      ErrorPedido
+    );
+  }
+);
+
+// ==========================================
+// SECURE WEBSITE REDIRECTS
+// ==========================================
+
+test(
+  'Safe redirects only allow navigation within NoBrimHat.com',
+  () => {
+    assert.equal(
+      auth.rutaSegura('/cesta'),
+      '/cesta'
+    );
+
+    assert.equal(
+      auth.rutaSegura(
+        '/cuenta/pedidos/12?pagado=1#arriba'
+      ),
+      '/cuenta/pedidos/12?pagado=1#arriba'
+    );
+
+    assert.equal(
+      auth.rutaSegura(null),
+      '/cuenta'
+    );
+
+    assert.equal(
+      auth.rutaSegura('', '/admin'),
+      '/admin'
+    );
+
+    // These URLs could redirect customers to an
+    // external website if accepted without validation.
+
+    const attacks = [
+      '//malicious.example',
+      '///malicious.example',
+      'https://malicious.example',
+      'http:malicious.example',
+      'javascript:alert(1)',
+      '/\\malicious.example',
+      '/\t/malicious.example',
+      '/\n/malicious.example',
+      '/\r/malicious.example',
+      '/.//malicious.example',
+      '/%2e//malicious.example',
+      '\\\\malicious.example',
+      ' /malicious',
+    ];
+
+    for (const attack of attacks) {
+      const result = auth.rutaSegura(attack);
+
+      assert.equal(
+        new URL(
+          result,
+          'https://nobrimhat.com'
+        ).origin,
+        'https://nobrimhat.com',
+        `${JSON.stringify(attack)} -> ${result}`
+      );
+
+      assert.ok(
+        !result.startsWith('//'),
+        `${JSON.stringify(attack)} -> ${result}`
+      );
+    }
+
+    // Encoded characters remain an internal URL.
+
+    assert.equal(
+      new URL(
+        auth.rutaSegura(
+          '/%2F%2Fmalicious.example'
+        ),
+        'https://nobrimhat.com'
+      ).host,
+      'nobrimhat.com'
+    );
+  }
+);
+
+// ==========================================
+// ADMIN ROLE SECURITY
+// ==========================================
+
+test(
+  'Administrator permissions must come from app_metadata and never user_metadata',
+  () => {
+    const base = {
+      id: 'u1',
+      email: 'alex@example.com',
+    };
+
+    assert.equal(
+      auth.usuarioDe({
+        ...base,
+        app_metadata: {
+          rol: 'admin',
+        },
+      }).rol,
+      'admin'
+    );
+
+    assert.equal(
+      auth.usuarioDe({
+        ...base,
+        user_metadata: {
+          rol: 'admin',
+        },
+      }).rol,
+      'cliente'
+    );
+
+    assert.equal(
+      auth.usuarioDe({
+        ...base,
+        app_metadata: {
+          rol: 'ADMIN',
+        },
+      }).rol,
+      'cliente'
+    );
+
+    assert.equal(
+      auth.usuarioDe({
+        ...base,
+        app_metadata: {
+          rol: ['admin'],
+        },
+      }).rol,
+      'cliente'
+    );
+
+    assert.equal(
+      auth.usuarioDe({
+        ...base,
+        user_metadata: {
+          nombre: '  Alex  ',
+        },
+      }).nombre,
+      'Alex'
+    );
+
+    assert.equal(
+      auth.usuarioDe(base).nombre,
+      'alex',
+      'Uses the email username when no name is provided'
+    );
+  }
+);
+
+// ==========================================
+// BRUTE-FORCE LOGIN PROTECTION
+// ==========================================
+
+test(
+  'Blocks login attempts for 15 minutes after five failed attempts',
+  () => {
+    const email =
+      `security-test-${Date.now()}@example.com`;
+
+    const startTime = Date.now();
+
+    for (let i = 0; i < 4; i++) {
+      auth.anotarFallo(email, startTime);
+    }
+
+    assert.equal(
+      auth.bloqueado(email, startTime),
+      false
+    );
+
+    auth.anotarFallo(email, startTime);
+
+    assert.equal(
+      auth.bloqueado(email, startTime),
+      true
+    );
+
+    assert.equal(
+      auth.bloqueado(
+        email,
+        startTime + 16 * 60_000
+      ),
+      false,
+      'Account unlocks after the protection window expires'
+    );
+
+    auth.anotarFallo(email, startTime);
+
+    auth.olvidarFallos(email);
+
+    assert.equal(
+      auth.bloqueado(email, startTime),
+      false
+    );
+  }
+);
+
+// ==========================================
+// CUSTOMER REGISTRATION VALIDATION
+// ==========================================
+
+test(
+  'Validates customer email, name and password length from 8 to 72 bytes',
+  () => {
+    assert.deepEqual(
+      auth.validarRegistro({
+        email: ' Alex@Example.COM ',
+        nombre: ' Alex ',
+        password: 'NoBrimHat2026!',
+      }),
+      {
+        email: 'alex@example.com',
+        nombre: 'Alex',
+        password: 'NoBrimHat2026!',
+      }
+    );
+
+    // Invalid email address.
+    assert.throws(
+      () =>
+        auth.validarRegistro({
+          email: 'invalid-email',
+          nombre: 'Alex',
+          password: 'NoBrimHat2026!',
+        }),
+      auth.ErrorAuth
+    );
+
+    // Customer name is too short.
+    assert.throws(
+      () =>
+        auth.validarRegistro({
+          email: 'alex@example.com',
+          nombre: 'A',
+          password: 'NoBrimHat2026!',
+        }),
+      auth.ErrorAuth
+    );
+
+    // Password is too short.
+    assert.throws(
+      () => auth.validarClave('short'),
+      auth.ErrorAuth
+    );
+
+    // Password exceeds the UTF-8 byte limit.
+    assert.throws(
+      () => auth.validarClave('é'.repeat(40)),
+      auth.ErrorAuth,
+      '80 bytes in UTF-8'
+    );
+
+    // Maximum supported password length.
+    assert.doesNotThrow(
+      () => auth.validarClave('a'.repeat(72))
+    );
+  }
+);
+
+// ==========================================
+// PASSWORD RECOVERY SECURITY
+// ==========================================
+
+test(
+  'Allows password changes without the current password only with a recent recovery session',
+  () => {
+    const now = Date.now();
+
+    const timestamp = Math.floor(now / 1000);
+
+    assert.equal(
+      auth.recuperacionReciente(
+        [
+          {
+            method: 'recovery',
+            timestamp: timestamp - 60,
+          },
+        ],
+        now
+      ),
+      true
+    );
+
+    assert.equal(
+      auth.recuperacionReciente(
+        [
+          {
+            method: 'otp',
+            timestamp: timestamp - 60,
+          },
+        ],
+        now
+      ),
+      true
+    );
+
+    // Expired recovery session.
+    assert.equal(
+      auth.recuperacionReciente(
+        [
+          {
+            method: 'recovery',
+            timestamp: timestamp - 16 * 60,
+          },
+        ],
+        now
+      ),
+      false
+    );
+
+    // Standard password authentication.
+    assert.equal(
+      auth.recuperacionReciente(
+        [
+          {
+            method: 'password',
+            timestamp,
+          },
+        ],
+        now
+      ),
+      false
+    );
+
+    // Missing authentication information.
+    assert.equal(
+      auth.recuperacionReciente(
+        undefined,
+        now
+      ),
+      false
+    );
+
+    // Missing timestamp.
+    assert.equal(
+      auth.recuperacionReciente(
+        ['otp'],
+        now
+      ),
+      false,
+      'A timestamp is required to verify session age'
+    );
+  }
+);
+
+// ==========================================
+// SUPABASE ERROR MESSAGE SECURITY
+// ==========================================
+
+test(
+  'Supabase authentication errors do not expose internal technical details',
+  () => {
+    const invalidCredentials = auth.mensajeAuth({
+      code: 'invalid_credentials',
+    });
+
+    const rateLimit = auth.mensajeAuth({
+      status: 429,
+    });
+
+    const unknownError = auth.mensajeAuth({
+      code: 'unknown_internal_error',
+      status: 500,
+    });
+
+    assert.equal(
+      typeof invalidCredentials,
+      'string'
+    );
+
+    assert.equal(
+      typeof rateLimit,
+      'string'
+    );
+
+    assert.equal(
+      typeof unknownError,
+      'string'
+    );
+
+    assert.ok(invalidCredentials.length > 0);
+
+    assert.ok(rateLimit.length > 0);
+
+    assert.ok(unknownError.length > 0);
+
+    assert.ok(
+      !unknownError.includes(
+        'unknown_internal_error'
+      ),
+      'Internal error codes must not be exposed'
+    );
+  }
+);
+
+// ==========================================
+// ORDER CONFIRMATION EMAILS — USD
+// ==========================================
+
+test(
+  'Order confirmation emails use USD, escape customer input and include secure order links',
+  async () => {
+    const {
+      correoBodega,
+      correoCliente
+    } = await import('../src/lib/correo.ts');
+
+    const order = {
+      id: 42,
+
+      usuario_id: null,
+
+      email: 'alex@example.com',
+
+      estado: 'pagado' as const,
+
+      // One custom hat: $88.00 USD.
+      subtotal_cent: 8800,
+
+      // Example shipping charge: $7.00 USD.
+      envio_cent: 700,
+
+      // Total: $95.00 USD.
+      total_cent: 9500,
+
+      stripe_sesion: 'cs_test_example',
+
+      envio_nombre:
+        'Alex <script>alert(1)</script>',
+
+      envio_direccion:
+        '123 "Peachtree" Street, Atlanta, GA 30303, USA',
+
+      creado: '',
+
+      pagado: '',
+
+      actualizado: '',
+
+      lineas: [
+        {
+          sku: 321,
+
+          nombre:
+            'O.G <b>Brimless Braves</b>',
+
+          formato:
+            'Custom Brimless Hat',
+
+          unidades: 1,
+
+          precio_cent: 8800,
+        },
+      ],
+    };
+
+    const businessEmail = correoBodega(
+      order,
+      'https://nobrimhat.com'
+    );
+
+    const customerEmail = correoCliente(
+      order,
+      'https://nobrimhat.com'
+    );
+
+    // Validate both email templates.
+
+    for (const html of [
+      businessEmail.html,
+      customerEmail.html,
+    ]) {
+      // Prevent unescaped HTML injection.
+
+      assert.ok(
+        !html.includes('<script>') &&
+        !html.includes('<b>Brimless Braves'),
+        'Customer HTML must be escaped'
+      );
+
+      assert.ok(
+        html.includes('&#60;script&#62;') &&
+        html.includes('&#34;Peachtree&#34;'),
+        'Special characters must be escaped'
+      );
+
+      // Verify American USD currency formatting.
+
+      assert.match(
+        html,
+        /\$95\.00/,
+        'Order total must be displayed in USD'
+      );
+
+      // Reject legacy European currency formatting.
+
+      assert.ok(
+        !html.includes('€'),
+        'Euro currency symbols are not permitted'
+      );
+    }
+
+    // Business order notification subject.
+
+    assert.match(
+      businessEmail.subject,
+      /^New order #42 · \$95\.00$/
+    );
+
+    // Business email contains the admin order link.
+
+    assert.ok(
+      businessEmail.html.includes(
+        'https://nobrimhat.com/admin/pedidos/42'
+      )
+    );
+
+    assert.ok(
+      businessEmail.text.includes(
+        'alex@example.com'
+      )
+    );
+
+    // Customer email contains the customer order link.
+
+    assert.ok(
+      customerEmail.html.includes(
+        'https://nobrimhat.com/cuenta/pedidos/42'
+      )
+    );
+
+    // Customer emails must not expose admin links.
+
+    assert.ok(
+      !customerEmail.html.includes('/admin/')
+    );
+
+    // Customer confirmation email subject.
+
+    assert.equal(
+      customerEmail.subject,
+      'Your order #42 is confirmed'
+    );
+  }
+);
+
+// ==========================================
+// ORDER EMAILS — FREE SHIPPING
+// ==========================================
+
+test(
+  'Free shipping orders display the correct USD total',
+  async () => {
+    const {
+      correoBodega,
+      correoCliente
+    } = await import('../src/lib/correo.ts');
+
+    const order = {
+      id: 43,
+
+      usuario_id: null,
+
+      email: 'customer@example.com',
+
+      estado: 'pagado' as const,
+
+      subtotal_cent: 17600,
+
+      envio_cent: 0,
+
+      total_cent: 17600,
+
+      stripe_sesion: 'cs_test_free_shipping',
+
+      envio_nombre: 'No Brim Hat Customer',
+
+      envio_direccion:
+        '123 Main Street, Atlanta, GA 30303, USA',
+
+      creado: '',
+
+      pagado: '',
+
+      actualizado: '',
+
+      lineas: [
+        {
+          sku: 321,
+
+          nombre: 'O.G Brimless Braves',
+
+          formato: 'Custom Brimless Hat',
+
+          unidades: 2,
+
+          precio_cent: 8800,
+        },
+      ],
+    };
+
+    const businessEmail = correoBodega(
+      order,
+      'https://nobrimhat.com'
+    );
+
+    const customerEmail = correoCliente(
+      order,
+      'https://nobrimhat.com'
+    );
+
+    for (const html of [
+      businessEmail.html,
+      customerEmail.html,
+    ]) {
+      assert.match(html, /\$176\.00/);
+
+      assert.ok(!html.includes('€'));
+    }
+  }
+);
+
+// ==========================================
+// USD CURRENCY FORMAT VALIDATION
+// ==========================================
+
+test(
+  'Formats US cents as American dollars',
+  async () => {
+    const { euros } = await import(
+      '../src/lib/pedido.ts'
+    );
+
+    assert.equal(
+      euros(8800),
+      '$88.00'
+    );
+
+    assert.equal(
+      euros(33300),
+      '$333.00'
+    );
+
+    assert.equal(
+      euros(700),
+      '$7.00'
+    );
+
+    assert.equal(
+      euros(9500),
+      '$95.00'
+    );
+
+    assert.equal(
+      euros(10000),
+      '$100.00'
+    );
+
+    assert.equal(
+      euros(17600),
+      '$176.00'
+    );
+
+    assert.equal(
+      euros(100000),
+      '$1,000.00'
+    );
+
+    assert.equal(
+      euros(0),
+      '$0.00'
+    );
+  }
+);

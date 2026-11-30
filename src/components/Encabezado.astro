@@ -1,105 +1,263 @@
 ---
-import { Image } from 'astro:assets';
 import Icono from './Icono.astro';
-import escudo from '../assets/marca/escudo-tinta.png';
 
+// Desktop navigation.
 const enlaces = [
-  { href: '/vinos', texto: 'Vinos' },
-  { href: '/vinos#5-essences', texto: '5 Essences' },
-  { href: '/bodega', texto: 'La bodega' },
-  { href: '/personalizados', texto: 'Personalizados' },
-  { href: '/contacto', texto: 'Contacto' },
+  { href: '/vinos', texto: 'Shop Hats' },
+  { href: '/vinos#5-essences', texto: 'Collections' },
+  { href: '/bodega', texto: 'Our Story' },
+  { href: '/personalizados', texto: 'Custom Hats' },
+  { href: '/contacto', texto: 'Contact' },
 ];
-// En el menú del móvil cabe también el proceso.
+
+// Mobile navigation includes the customization process.
 const enlacesMovil = [
-  { href: '/vinos', texto: 'Vinos' },
-  { href: '/bodega', texto: 'La bodega' },
-  { href: '/produccion', texto: 'El proceso' },
-  { href: '/personalizados', texto: 'Personalizados' },
-  { href: '/contacto', texto: 'Contacto' },
+  { href: '/vinos', texto: 'Shop Hats' },
+  { href: '/bodega', texto: 'Our Story' },
+  { href: '/produccion', texto: 'The Process' },
+  { href: '/personalizados', texto: 'Custom Hats' },
+  { href: '/contacto', texto: 'Contact' },
 ];
+
 const ruta = Astro.url.pathname;
-const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.startsWith(href + '/'));
+
+const actual = (href: string) =>
+  !href.includes('#') &&
+  (ruta === href || ruta.startsWith(href + '/'));
 ---
 
 <header class="cabecera">
+
   <div class="cabecera__interior contenedor">
-    <a class="marca" href="/">
-      <Image src={escudo} alt="" height={92} class="marca__escudo" loading="eager" />
-      <span class="marca__texto">
-        <span class="marca__nombre">Bodegas Galán</span>
-        <span class="marca__sub">Portero</span>
-      </span>
+
+    <!-- NO BRIM HAT LOGO -->
+
+    <a
+      class="marca"
+      href="/"
+      aria-label="No Brim Hat - Home"
+    >
+      <img
+        src="/icono-512.png"
+        alt="No Brim Hat"
+        class="marca__logo"
+        loading="eager"
+      />
     </a>
 
-    <nav class="menu" aria-label="Principal">
+    <!-- DESKTOP NAVIGATION -->
+
+    <nav
+      class="menu"
+      aria-label="Main navigation"
+    >
+
       <ul class="menu__lista" role="list">
+
         {
           enlaces.map((e) => (
             <li>
-              <a class="menu__enlace" href={e.href} aria-current={actual(e.href) ? 'page' : undefined}>
+              <a
+                class="menu__enlace"
+                href={e.href}
+                aria-current={
+                  actual(e.href) ? 'page' : undefined
+                }
+              >
                 {e.texto}
               </a>
             </li>
           ))
         }
+
       </ul>
+
     </nav>
 
+    <!-- CUSTOMER ACCOUNT AND SHOPPING CART -->
+
     <div class="cabecera__acciones">
-      <a class="boton-icono cabecera__cuenta" href="/cuenta" aria-label="Mi cuenta">
+
+      <a
+        class="boton-icono cabecera__cuenta"
+        href="/cuenta"
+        aria-label="My Account"
+      >
         <Icono nombre="usuario" tam={22} />
       </a>
-      <button class="boton-cesta" type="button" data-abrir-cesta aria-haspopup="dialog" transition:persist="boton-cesta">
-        <Icono nombre="bolsa" tam={18} class="boton-cesta__icono" />
-        <span class="boton-cesta__texto">Cesta</span>
-        <span class="boton-cesta__n" data-cesta-contador>0</span>
-        <span class="oculto-visual" data-cesta-contador-texto>, vacía</span>
+
+      <button
+        class="boton-cesta"
+        type="button"
+        data-abrir-cesta
+        aria-label="Shopping cart"
+        aria-haspopup="dialog"
+        transition:persist="boton-cesta"
+      >
+
+        <Icono
+          nombre="bolsa"
+          tam={18}
+          class="boton-cesta__icono"
+        />
+
+        <span class="boton-cesta__texto">
+          Cart
+        </span>
+
+        <span
+          class="boton-cesta__n"
+          data-cesta-contador
+        >
+          0
+        </span>
+
+        <span
+          class="oculto-visual"
+          data-cesta-contador-texto
+        >
+          , empty
+        </span>
+
       </button>
-      <button class="boton-icono boton-icono--borde cabecera__menu" type="button" data-abrir-menu aria-label="Abrir menú" aria-haspopup="dialog">
+
+      <!-- MOBILE MENU BUTTON -->
+
+      <button
+        class="boton-icono boton-icono--borde cabecera__menu"
+        type="button"
+        data-abrir-menu
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+      >
         <Icono nombre="menu" tam={22} />
       </button>
+
     </div>
+
   </div>
 
-  <dialog class="menu-movil" data-menu-movil aria-label="Menú">
+  <!-- FULL-SCREEN MOBILE MENU -->
+
+  <dialog
+    class="menu-movil"
+    data-menu-movil
+    aria-label="Mobile navigation menu"
+  >
+
     <div class="menu-movil__cabeza contenedor">
-      <a class="marca" href="/">
-        <Image src={escudo} alt="" height={92} class="marca__escudo" />
-        <span class="marca__texto">
-          <span class="marca__nombre">Bodegas Galán</span>
-          <span class="marca__sub">Portero</span>
-        </span>
+
+      <!-- MOBILE MENU LOGO -->
+
+      <a
+        class="marca"
+        href="/"
+        aria-label="No Brim Hat - Home"
+      >
+
+        <img
+          src="/icono-512.png"
+          alt="No Brim Hat"
+          class="marca__logo"
+          loading="eager"
+        />
+
       </a>
-      <button class="boton-icono boton-icono--borde" type="button" data-cerrar-menu aria-label="Cerrar menú">
+
+      <!-- CLOSE MOBILE MENU -->
+
+      <button
+        class="boton-icono boton-icono--borde"
+        type="button"
+        data-cerrar-menu
+        aria-label="Close menu"
+      >
         <Icono nombre="cerrar" tam={22} />
       </button>
+
     </div>
-    <nav class="menu-movil__nav contenedor" aria-label="Principal">
+
+    <!-- MOBILE NAVIGATION LINKS -->
+
+    <nav
+      class="menu-movil__nav contenedor"
+      aria-label="Mobile navigation"
+    >
+
       <ol class="menu-movil__lista" role="list">
+
         {
           enlacesMovil.map((e, i) => (
             <li>
-              <a href={e.href} aria-current={actual(e.href) ? 'page' : undefined}>
-                <span class="menu-movil__num">0{i + 1}</span>
+
+              <a
+                href={e.href}
+                aria-current={
+                  actual(e.href) ? 'page' : undefined
+                }
+              >
+
+                <span class="menu-movil__num">
+                  0{i + 1}
+                </span>
+
                 {e.texto}
+
               </a>
+
             </li>
           ))
         }
+
       </ol>
+
+      <!-- MOBILE ACCOUNT AND CART BUTTONS -->
+
       <div class="menu-movil__acciones">
-        <a class="boton boton--primario" href="/cuenta"><Icono nombre="usuario" /> Mi cuenta</a>
-        <button class="boton" type="button" data-abrir-cesta><Icono nombre="bolsa" /> Ver la cesta</button>
+
+        <a
+          class="boton boton--primario"
+          href="/cuenta"
+        >
+          <Icono nombre="usuario" />
+          My Account
+        </a>
+
+        <button
+          class="boton"
+          type="button"
+          data-abrir-cesta
+        >
+          <Icono nombre="bolsa" />
+          View Shopping Cart
+        </button>
+
       </div>
+
     </nav>
+
+    <!-- MOBILE BRAND TAGLINE -->
+
     <p class="menu-movil__zocalo zocalo">
-      <span class="fraunces">Se hace al sol</span> · desde 1950
+
+      <span class="fraunces">
+        All style. Zero brim.
+      </span>
+
+      · Handmade in Atlanta
+
     </p>
+
   </dialog>
+
 </header>
 
 <style>
+
+  /* ====================================== */
+  /* HEADER */
+  /* ====================================== */
+
   .cabecera {
     position: sticky;
     top: 0;
@@ -108,19 +266,23 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
   }
 
   @supports (animation-timeline: scroll()) {
+
     .cabecera {
       animation: cabecera-sombra linear both;
       animation-timeline: scroll();
       animation-range: 0 140px;
     }
+
   }
 
   @keyframes cabecera-sombra {
+
     to {
       box-shadow:
         0 1px 0 var(--linea),
         0 12px 30px rgba(23, 20, 18, 0.06);
     }
+
   }
 
   .cabecera__interior {
@@ -130,6 +292,10 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     height: 88px;
   }
 
+  /* ====================================== */
+  /* NO BRIM HAT LOGO */
+  /* ====================================== */
+
   .marca {
     justify-self: start;
     display: flex;
@@ -137,6 +303,16 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     gap: 14px;
     text-decoration: none;
     color: var(--hierro);
+    min-width: 0;
+  }
+
+  .marca__logo {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: 64px;
+    object-fit: contain;
+    object-position: left center;
   }
 
   .marca :global(.marca__escudo) {
@@ -167,6 +343,10 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     letter-spacing: 0.72em;
   }
 
+  /* ====================================== */
+  /* DESKTOP NAVIGATION */
+  /* ====================================== */
+
   .menu__lista {
     display: flex;
     gap: 4px;
@@ -195,6 +375,10 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
   .menu__enlace[aria-current='page'] {
     background: var(--blanco);
   }
+
+  /* ====================================== */
+  /* ACCOUNT AND SHOPPING CART */
+  /* ====================================== */
 
   .cabecera__acciones {
     justify-self: end;
@@ -240,58 +424,94 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
   }
 
   @keyframes salta {
+
     40% {
       transform: scale(1.35);
     }
+
   }
 
   .cabecera__menu {
     display: none;
   }
 
+  /* ====================================== */
+  /* TABLET RESPONSIVE HEADER */
+  /* ====================================== */
+
   @media (max-width: 1099px) {
+
     .cabecera__interior {
       grid-template-columns: 1fr auto;
     }
+
     .menu {
       display: none;
     }
+
     .cabecera__menu {
       display: inline-grid;
     }
+
+    .marca__logo {
+      width: 200px;
+      height: 60px;
+    }
+
   }
 
+  /* ====================================== */
+  /* MOBILE RESPONSIVE HEADER */
+  /* ====================================== */
+
   @media (max-width: 640px) {
+
     .cabecera__interior {
       height: 64px;
     }
+
+    .marca__logo {
+      width: 180px;
+      height: 54px;
+    }
+
     .marca :global(.marca__escudo) {
       height: 36px;
     }
+
     .marca__nombre {
       font-size: 0.875rem;
       letter-spacing: 0.12em;
     }
+
     .marca__sub {
       font-size: 0.5rem;
       letter-spacing: 0.62em;
     }
+
     .boton-cesta {
       padding-left: 14px;
     }
+
     .boton-cesta__texto,
     .cabecera__cuenta {
       display: none;
     }
+
   }
 
   @media (min-width: 641px) {
+
     :global(.boton-cesta__icono) {
       display: none;
     }
+
   }
 
-  /* --- menú del móvil (dialog a pantalla completa) --- */
+  /* ====================================== */
+  /* FULL-SCREEN MOBILE NAVIGATION */
+  /* ====================================== */
+
   .menu-movil {
     width: 100%;
     max-width: none;
@@ -314,33 +534,50 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     background: var(--cal);
   }
 
+  /* ====================================== */
+  /* MOBILE MENU ANIMATIONS */
+  /* ====================================== */
+
   @media (prefers-reduced-motion: no-preference) {
+
     .menu-movil[open] {
       animation: menu-entra 0.45s var(--curva);
     }
+
     .menu-movil[open] .menu-movil__lista li {
       animation: revela 0.6s var(--curva) both;
     }
+
     .menu-movil[open] .menu-movil__lista li:nth-child(2) {
       animation-delay: 0.05s;
     }
+
     .menu-movil[open] .menu-movil__lista li:nth-child(3) {
       animation-delay: 0.1s;
     }
+
     .menu-movil[open] .menu-movil__lista li:nth-child(4) {
       animation-delay: 0.15s;
     }
+
     .menu-movil[open] .menu-movil__lista li:nth-child(5) {
       animation-delay: 0.2s;
     }
+
   }
 
   @keyframes menu-entra {
+
     from {
       opacity: 0;
       transform: translateY(-16px);
     }
+
   }
+
+  /* ====================================== */
+  /* MOBILE MENU HEADER */
+  /* ====================================== */
 
   .menu-movil__cabeza {
     display: flex;
@@ -348,6 +585,10 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     justify-content: space-between;
     min-height: 64px;
   }
+
+  /* ====================================== */
+  /* MOBILE MENU LINKS */
+  /* ====================================== */
 
   .menu-movil__nav {
     flex: 1;
@@ -365,7 +606,13 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     gap: 14px;
     padding: 10px 0;
     border-bottom: 1px solid var(--linea);
-    font-size: clamp(2.2rem, calc(9vw / var(--zoom)), 3.4rem);
+
+    font-size: clamp(
+      2.2rem,
+      calc(9vw / var(--zoom)),
+      3.4rem
+    );
+
     font-weight: 800;
     letter-spacing: -0.05em;
     line-height: 1;
@@ -385,11 +632,19 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     color: var(--albero-osc);
   }
 
+  /* ====================================== */
+  /* MOBILE ACCOUNT AND CART ACTIONS */
+  /* ====================================== */
+
   .menu-movil__acciones {
     display: grid;
     gap: 10px;
     margin-top: 32px;
   }
+
+  /* ====================================== */
+  /* MOBILE BRAND TAGLINE */
+  /* ====================================== */
 
   .menu-movil__zocalo {
     padding: 18px var(--margen);
@@ -402,4 +657,5 @@ const actual = (href: string) => !href.includes('#') && (ruta === href || ruta.s
     font-style: italic;
     font-weight: 340;
   }
+
 </style>

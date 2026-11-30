@@ -2,56 +2,310 @@
 import Base from '../layouts/Base.astro';
 import Icono from '../components/Icono.astro';
 import LineasCesta from '../components/LineasCesta.astro';
+
 import { ENVIO_GRATIS_DESDE } from '../data/vinos';
 import { ENVIO_CENT, euros } from '../lib/pedido';
+
+// ==========================================
+// NO BRIM HAT — SHOPPING CART
+// ==========================================
+
+// Format the free shipping threshold in USD.
+// ENVIO_GRATIS_DESDE is stored in dollars.
+
+const freeShippingThreshold = new Intl.NumberFormat(
+  'en-US',
+  {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }
+).format(ENVIO_GRATIS_DESDE);
+
+// ENVIO_CENT is stored in US cents.
+
+const standardShipping = euros(ENVIO_CENT);
 ---
 
-<Base titulo="Tu cesta" descripcion="Revisa los vinos de tu cesta y paga de forma segura con tarjeta." privada>
-  <section class="cesta-pagina contenedor" aria-labelledby="cesta-pagina-titulo">
-    <p class="antetitulo">Tienda online</p>
-    <h1 id="cesta-pagina-titulo" class="titular titular--1 cesta-pagina__titulo">Tu <span class="cursiva">cesta.</span></h1>
+<Base
+  titulo="Your Shopping Cart"
+  descripcion="Review your custom No Brim Hat products and complete your purchase securely with Stripe."
+  privada
+>
 
-    <p class="aviso aviso--info cesta-pagina__cancelado" data-cancelado hidden>
-      Has vuelto sin pagar. Tus vinos siguen aquí cuando quieras terminar.
+  <section
+    class="cesta-pagina contenedor"
+    aria-labelledby="cesta-pagina-titulo"
+  >
+
+    <p class="antetitulo">
+      NO BRIM HAT · Online Store
+    </p>
+
+    <h1
+      id="cesta-pagina-titulo"
+      class="titular titular--1 cesta-pagina__titulo"
+    >
+      Your <span class="cursiva">cart.</span>
+    </h1>
+
+    <!-- ====================================== -->
+    <!-- CHECKOUT CANCELLATION NOTICE -->
+    <!-- ====================================== -->
+
+    <p
+      class="aviso aviso--info cesta-pagina__cancelado"
+      data-cancelado
+      role="status"
+      hidden
+    >
+      Your payment was not completed.
+      Your selected hats are still in your cart
+      whenever you're ready to complete your purchase.
     </p>
 
     <div class="cesta-pagina__rejilla">
+
+      <!-- ==================================== -->
+      <!-- SHOPPING CART PRODUCTS -->
+      <!-- ==================================== -->
+
       <div class="cesta-pagina__lista">
+
         <LineasCesta modo="pagina" />
+
       </div>
-      <aside class="cesta-pagina__ayuda" aria-label="Cómo compramos">
+
+      <!-- ==================================== -->
+      <!-- SHOPPING AND PAYMENT INFORMATION -->
+      <!-- ==================================== -->
+
+      <aside
+        class="cesta-pagina__ayuda"
+        aria-label="Shopping and payment information"
+      >
+
+        <h2 class="ayuda__titulo">
+          Shop with confidence.
+        </h2>
+
         <ul class="ayuda" role="list">
+
+          <!-- FREE SHIPPING -->
+
           <li>
+
             <Icono nombre="sol" tam={24} />
-            <span><strong>Envío gratis a península</strong> desde {ENVIO_GRATIS_DESDE}&nbsp;€. Por debajo, {euros(ENVIO_CENT)}.</span>
+
+            <span>
+
+              <strong>
+                Free shipping on eligible US orders.
+              </strong>
+
+              Orders of {freeShippingThreshold}
+              or more qualify for free shipping.
+
+              Standard shipping for eligible orders
+              below this amount is {standardShipping}.
+
+            </span>
+
           </li>
+
+          <!-- STRIPE SECURE CHECKOUT -->
+
           <li>
+
             <Icono nombre="bolsa" tam={24} />
-            <span><strong>Pago seguro con Stripe.</strong> Tu tarjeta nunca pasa por nuestra web.</span>
+
+            <span>
+
+              <strong>
+                Secure checkout with Stripe.
+              </strong>
+
+              Your payment is processed securely
+              through Stripe. Your card information
+              is never stored on our website.
+
+              All prices are in US dollars (USD).
+
+            </span>
+
           </li>
+
+          <!-- CUSTOMER ACCOUNT -->
+
           <li>
+
             <Icono nombre="usuario" tam={24} />
-            <span><strong>Con tu cuenta</strong> ves tus pedidos y en qué estado están.</span>
+
+            <span>
+
+              <strong>
+                Track your orders.
+              </strong>
+
+              Sign in to your account to view
+              your order history and check your
+              current order status.
+
+              <a
+                class="enlace account-link"
+                href="/cuenta"
+              >
+                My Account
+              </a>
+
+            </span>
+
           </li>
+
         </ul>
-        <p class="ayuda__tel">
-          ¿Un pedido grande o para un evento? <a class="enlace" href="tel:+34957664237">957 66 42 37</a>
-        </p>
+
+        <!-- ==================================== -->
+        <!-- HANDCRAFTED PRODUCT NOTICE -->
+        <!-- ==================================== -->
+
+        <div class="handmade-notice">
+
+          <p class="handmade-notice__label">
+            HANDMADE IN ATLANTA
+          </p>
+
+          <h3>
+            All style. Zero brim.
+          </h3>
+
+          <p>
+            Every No Brim Hat is individually
+            customized by hand with love by
+            the Wizard of Hahz in Atlanta, Georgia.
+          </p>
+
+          <p>
+            Each hat is transformed into a unique
+            brimless statement piece designed to
+            stand out from traditional headwear.
+          </p>
+
+          <p class="fulfillment-notice">
+
+            <strong>
+              Estimated fulfillment: 2–4 weeks.
+            </strong>
+
+            Please allow time for customization,
+            quality inspection, preparation and shipping.
+
+          </p>
+
+        </div>
+
+        <!-- ==================================== -->
+        <!-- STRIPE PAYMENT BRANDING -->
+        <!-- ==================================== -->
+
+        <div class="payment-security">
+
+          <span class="payment-security__label">
+            Secure payments powered by
+          </span>
+
+          <strong class="stripe-logo">
+            stripe
+          </strong>
+
+          <span class="payment-security__currency">
+            USD · United States Dollar
+          </span>
+
+        </div>
+
+        <!-- ==================================== -->
+        <!-- CONTINUE SHOPPING -->
+        <!-- ==================================== -->
+
+        <div class="ayuda__tel">
+
+          <p>
+            Looking for another custom brimless hat?
+          </p>
+
+          <a
+            class="enlace"
+            href="/vinos"
+          >
+            Continue shopping
+          </a>
+
+        </div>
+
       </aside>
+
     </div>
+
   </section>
+
 </Base>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const aviso = document.querySelector<HTMLElement>('[data-cancelado]');
-    if (aviso) aviso.hidden = new URLSearchParams(location.search).get('cancelado') !== '1';
-  });
+
+  // ==========================================
+  // CHECKOUT CANCELLATION HANDLING
+  // ==========================================
+
+  function showCheckoutCancellation() {
+
+    const aviso =
+      document.querySelector<HTMLElement>(
+        '[data-cancelado]'
+      );
+
+    if (!aviso) return;
+
+    const params = new URLSearchParams(
+      window.location.search
+    );
+
+    aviso.hidden =
+      params.get('cancelado') !== '1';
+
+  }
+
+  // Handle initial page load.
+
+  showCheckoutCancellation();
+
+  // Handle Astro client-side navigation.
+
+  document.addEventListener(
+    'astro:page-load',
+    showCheckoutCancellation
+  );
+
 </script>
 
 <style>
+
+  /* ====================================== */
+  /* ORIGINAL SHOPPING CART LAYOUT */
+  /* ====================================== */
+
   .cesta-pagina {
-    padding-block: clamp(32px, calc(5vw / var(--zoom)), 72px) clamp(64px, calc(8vw / var(--zoom)), 112px);
+    padding-block:
+      clamp(
+        32px,
+        calc(5vw / var(--zoom)),
+        72px
+      )
+      clamp(
+        64px,
+        calc(8vw / var(--zoom)),
+        112px
+      );
   }
 
   .cesta-pagina__titulo {
@@ -65,46 +319,103 @@ import { ENVIO_CENT, euros } from '../lib/pedido';
 
   .cesta-pagina__rejilla {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
-    gap: clamp(32px, calc(5vw / var(--zoom)), 72px);
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 360px);
+
+    gap: clamp(
+      32px,
+      calc(5vw / var(--zoom)),
+      72px
+    );
+
     align-items: start;
+
     margin-top: 32px;
   }
+
+  /* ====================================== */
+  /* SHOPPING CART PRODUCT LIST */
+  /* ====================================== */
 
   .cesta-pagina__lista {
     display: flex;
     flex-direction: column;
-    padding: clamp(20px, calc(3vw / var(--zoom)), 36px);
+
+    padding: clamp(
+      20px,
+      calc(3vw / var(--zoom)),
+      36px
+    );
+
     border-radius: var(--radio-g);
+
     background: var(--blanco);
   }
 
+  /* ====================================== */
+  /* SHOPPING INFORMATION SIDEBAR */
+  /* ====================================== */
+
   .cesta-pagina__ayuda {
     position: sticky;
+
     top: 112px;
+
     display: grid;
+
     gap: 24px;
+
     padding: 28px;
+
     border-radius: var(--radio-g);
+
     background: var(--cal-2);
+  }
+
+  .ayuda__titulo {
+    margin: 0;
+
+    font-size: 1.25rem;
+
+    font-weight: 800;
+
+    letter-spacing: -0.025em;
+
+    color: var(--hierro);
   }
 
   .ayuda {
     display: grid;
+
     gap: 18px;
+
     list-style: none;
+
     padding: 0;
+
+    margin: 0;
   }
 
   .ayuda li {
     display: grid;
-    grid-template-columns: 24px 1fr;
+
+    grid-template-columns:
+      24px 1fr;
+
     gap: 14px;
-    line-height: 1.45;
+
+    line-height: 1.55;
+
     color: var(--texto-2);
   }
 
   .ayuda strong {
+    display: block;
+
+    margin-bottom: 4px;
+
     color: var(--hierro);
   }
 
@@ -112,18 +423,224 @@ import { ENVIO_CENT, euros } from '../lib/pedido';
     color: var(--albero-osc);
   }
 
-  .ayuda__tel {
-    padding-top: 18px;
+  .account-link {
+    display: inline-block;
+
+    margin-top: 8px;
+
+    font-size: 0.875rem;
+
+    font-weight: 700;
+  }
+
+  /* ====================================== */
+  /* HANDMADE IN ATLANTA */
+  /* ====================================== */
+
+  .handmade-notice {
+    display: grid;
+
+    gap: 12px;
+
+    padding: 20px;
+
+    border-radius: 12px;
+
+    background: var(--blanco);
+  }
+
+  .handmade-notice__label {
+    margin: 0;
+
+    font-size: 0.6875rem;
+
+    font-weight: 800;
+
+    letter-spacing: 0.12em;
+
+    color: var(--albero-osc);
+  }
+
+  .handmade-notice h3 {
+    margin: 0;
+
+    font-size: 1.375rem;
+
+    font-weight: 800;
+
+    letter-spacing: -0.04em;
+
+    color: var(--hierro);
+  }
+
+  .handmade-notice p {
+    margin: 0;
+
+    font-size: 0.875rem;
+
+    line-height: 1.65;
+
+    color: var(--texto-2);
+  }
+
+  .handmade-notice .handmade-notice__label {
+    font-size: 0.6875rem;
+
+    color: var(--albero-osc);
+  }
+
+  .fulfillment-notice {
+    padding-top: 12px;
+
     border-top: 1px solid var(--linea);
+  }
+
+  .fulfillment-notice strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--hierro);
+  }
+
+  /* ====================================== */
+  /* STRIPE PAYMENT SECURITY */
+  /* ====================================== */
+
+  .payment-security {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 20px 12px;
+
+    border: 1px solid rgba(99, 91, 255, 0.2);
+
+    border-radius: 12px;
+
+    background: #f7f6ff;
+
+    text-align: center;
+  }
+
+  .payment-security__label {
+    font-size: 0.75rem;
+
+    font-weight: 600;
+
+    color: #55536b;
+  }
+
+  .stripe-logo {
+    color: #635bff;
+
+    font-size: 2.5rem;
+
+    font-weight: 900;
+
+    letter-spacing: -0.08em;
+
+    line-height: 1.2;
+  }
+
+  .payment-security__currency {
+    font-size: 0.6875rem;
+
+    font-weight: 700;
+
+    letter-spacing: 0.025em;
+
+    color: #55536b;
+  }
+
+  /* ====================================== */
+  /* CONTINUE SHOPPING */
+  /* ====================================== */
+
+  .ayuda__tel {
+    display: grid;
+
+    gap: 8px;
+
+    padding-top: 18px;
+
+    border-top: 1px solid var(--linea);
+
     font-size: 0.9375rem;
   }
 
+  .ayuda__tel p {
+    margin: 0;
+
+    color: var(--texto-2);
+  }
+
+  .ayuda__tel .enlace {
+    width: fit-content;
+
+    font-weight: 700;
+  }
+
+  /* ====================================== */
+  /* TABLET RESPONSIVE DESIGN */
+  /* ====================================== */
+
   @media (max-width: 900px) {
+
     .cesta-pagina__rejilla {
       grid-template-columns: 1fr;
     }
+
     .cesta-pagina__ayuda {
       position: static;
     }
+
   }
+
+  /* ====================================== */
+  /* MOBILE RESPONSIVE DESIGN */
+  /* ====================================== */
+
+  @media (max-width: 600px) {
+
+    .cesta-pagina__rejilla {
+      gap: 24px;
+
+      margin-top: 24px;
+    }
+
+    .cesta-pagina__lista {
+      padding: 16px;
+    }
+
+    .cesta-pagina__ayuda {
+      padding: 20px;
+
+      gap: 20px;
+    }
+
+    .ayuda {
+      gap: 16px;
+    }
+
+    .ayuda li {
+      gap: 12px;
+
+      font-size: 0.875rem;
+    }
+
+    .handmade-notice {
+      padding: 16px;
+    }
+
+    .payment-security {
+      padding: 16px;
+    }
+
+  }
+
 </style>

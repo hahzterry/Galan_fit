@@ -4,137 +4,550 @@ import PortadaPagina from '../components/PortadaPagina.astro';
 import Icono from '../components/Icono.astro';
 import fachada from '../assets/fotos/lagar-montilla.jpg';
 
+// No Brim Hat online business contact information.
+const businessName = 'No Brim Hat';
+const businessLocation = 'Atlanta, Georgia, USA';
+const contactEmail = 'nobrimhat@icloud.com';
+const contactPhone = '404-889-5545';
+const phoneLink = '+14048895545';
+
+// Online customer support and business information.
 const sedes = [
   {
-    nombre: 'Bodega principal',
-    direccion: ['Av. del Marqués de la Vega de Armijo, 76', '14550 Montilla, Córdoba'],
-    consulta: 'Av. del Marqués de la Vega de Armijo 76, 14550 Montilla, Córdoba',
+    nombre: 'Handmade in Atlanta',
+    descripcion: [
+      'Atlanta, Georgia, USA',
+      'Independently owned and operated.',
+      'Custom brimless hats handmade with love by the Wizard of Hahz.',
+      'Online store only. No physical retail location.',
+    ],
+    enlace: '/bodega',
+    boton: 'Discover Our Story',
   },
   {
-    nombre: 'Lagar El Puntal',
-    direccion: ['Carretera A-3130, km 24', '14550 Montilla, Córdoba'],
-    consulta: 'Carretera A-3130 km 24, 14550 Montilla, Córdoba',
+    nombre: 'Online Customer Support',
+    descripcion: [
+      'Shop online from anywhere in the United States.',
+      'Product questions, custom orders, and shipping assistance.',
+      'Estimated order fulfillment: 2–4 weeks.',
+      'All prices are displayed in US dollars (USD).',
+    ],
+    enlace: '/vinos',
+    boton: 'Shop All Hats',
   },
 ];
-const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`;
 ---
 
 <Base
-  titulo="Contacto"
-  descripcion="Bodegas Galán Portero en Montilla (Córdoba). Teléfono 957 66 42 37, info@nobrimhat.com. Bodega en Av. Marqués de la Vega de Armijo 76 y Lagar El Puntal en la A-3130."
+  titulo="Contact Us"
+  descripcion="Contact No Brim Hat, an Atlanta-based online store specializing in handmade custom brimless hats. Get assistance with orders, shipping, product questions, and custom hat requests."
 >
-  <PortadaPagina antetitulo="Estamos en Montilla" imagen={fachada} alt="Fachada de la bodega en Montilla, con el portón y el zócalo amarillo">
-    <Fragment slot="titulo">Escríbe<span class="cursiva">nos.</span></Fragment>
-    <p>Cualquier duda sobre los vinos, los envíos o un pedido para un evento: encantados de atenderte.</p>
+  <PortadaPagina
+    antetitulo="Atlanta Based. Online Only."
+    imagen={fachada}
+    alt="No Brim Hat brand image"
+  >
+    <Fragment slot="titulo">
+      Let's <span class="cursiva">connect.</span>
+    </Fragment>
+
+    <p>
+      Have a question about our brimless hats, an existing order,
+      shipping, or a custom hat request? We would love to hear
+      from you.
+    </p>
+
+    <p>
+      No Brim Hat is an independent online brand based in Atlanta,
+      Georgia. Every hat is individually customized by hand
+      with love by the Wizard of Hahz.
+    </p>
+
     <Fragment slot="acciones">
-      <a class="directo" href="tel:+34957664237"><span class="antetitulo">Teléfono</span>957 66 42 37</a>
-      <a class="directo" href="mailto:info@nobrimhat.com"><span class="antetitulo">Correo</span>info@nobrimhat.com</a>
+
+      <a
+        class="directo"
+        href={`tel:${phoneLink}`}
+      >
+        <span class="antetitulo">
+          Phone
+        </span>
+
+        {contactPhone}
+      </a>
+
+      <a
+        class="directo"
+        href={`mailto:${contactEmail}`}
+      >
+        <span class="antetitulo">
+          Email
+        </span>
+
+        {contactEmail}
+      </a>
+
     </Fragment>
   </PortadaPagina>
 
-  <section class="fondo-cal-2 seccion" aria-labelledby="sedes-titulo">
+  <!-- ONLINE BUSINESS INFORMATION -->
+
+  <section
+    class="fondo-cal-2 seccion"
+    aria-labelledby="sedes-titulo"
+  >
+
     <div class="contenedor">
-      <p class="antetitulo">Instalaciones</p>
-      <h2 id="sedes-titulo" class="titular titular--2 sedes__titulo">Dónde <span class="cursiva">encontrarnos.</span></h2>
+
+      <p class="antetitulo">
+        Independently Owned. Individually Crafted.
+      </p>
+
+      <h2
+        id="sedes-titulo"
+        class="titular titular--2 sedes__titulo"
+      >
+        Based in Atlanta.
+        <span class="cursiva">Available online.</span>
+      </h2>
+
       <ul class="sedes" role="list">
+
         {
           sedes.map((s) => (
+
             <li class="sede revela">
-              <h3 class="sede__nombre">{s.nombre}</h3>
-              <address class="sede__dir">
-                {s.direccion.map((l) => (
-                  <span>{l}</span>
-                ))}
-              </address>
-              <a class="boton boton--primario boton--pequeno" href={mapa(s.consulta)} target="_blank" rel="noopener noreferrer">
-                Abrir en Google Maps <Icono nombre="externo" tam={18} />
+
+              <h3 class="sede__nombre">
+                {s.nombre}
+              </h3>
+
+              <div class="sede__dir">
+
+                {
+                  s.descripcion.map((line) => (
+                    <span>{line}</span>
+                  ))
+                }
+
+              </div>
+
+              <a
+                class="boton boton--primario boton--pequeno"
+                href={s.enlace}
+              >
+                {s.boton}
+                <Icono nombre="flecha" tam={18} />
               </a>
+
             </li>
+
           ))
         }
+
       </ul>
+
     </div>
+
   </section>
 
-  <section class="seccion contenedor formulario-seccion" aria-labelledby="form-titulo">
+  <!-- CUSTOMER CONTACT FORM -->
+
+  <section
+    class="seccion contenedor formulario-seccion"
+    aria-labelledby="form-titulo"
+  >
+
     <div class="formulario__texto">
-      <p class="antetitulo">Atención al cliente</p>
-      <h2 id="form-titulo" class="titular titular--2">Envíanos <span class="cursiva">un mensaje.</span></h2>
-      <p class="lectura">
-        Rellena los campos y se abrirá tu programa de correo con el mensaje ya preparado, listo para enviar a
-        info@nobrimhat.com.
+
+      <p class="antetitulo">
+        Customer Support
       </p>
+
+      <h2
+        id="form-titulo"
+        class="titular titular--2"
+      >
+        Send us
+        <span class="cursiva">a message.</span>
+      </h2>
+
+      <p class="lectura">
+        Whether you have a question about a product, need help
+        with an existing order, or want to request a custom
+        brimless hat, we are here to help.
+      </p>
+
+      <p class="lectura">
+        Complete the form and your email application will open
+        with your message prepared and ready to send to
+        {contactEmail}.
+      </p>
+
+      <p class="lectura">
+        For questions about an existing order, please include
+        your order number so we can assist you more efficiently.
+      </p>
+
+      <div class="contacto-online">
+
+        <strong>
+          {businessName}
+        </strong>
+
+        <span>
+          {businessLocation}
+        </span>
+
+        <span>
+          Online Store Only
+        </span>
+
+        <a
+          href="https://nobrimhat.com"
+          class="enlace"
+        >
+          NoBrimHat.com
+        </a>
+
+        <a
+          href="https://www.instagram.com/nobrimhat"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="enlace"
+        >
+          Instagram: @nobrimhat
+        </a>
+
+      </div>
+
     </div>
-    <form class="formulario" data-formulario>
+
+    <form
+      class="formulario"
+      data-formulario
+      data-contact-email={contactEmail}
+    >
+
+      <!-- FULL NAME -->
+
       <div class="campo">
-        <label for="nombre">Nombre completo</label>
-        <input id="nombre" name="nombre" type="text" required autocomplete="name" />
+
+        <label for="nombre">
+          Full Name
+        </label>
+
+        <input
+          id="nombre"
+          name="nombre"
+          type="text"
+          required
+          autocomplete="name"
+          placeholder="Your full name"
+        />
+
       </div>
+
+      <!-- EMAIL ADDRESS -->
+
       <div class="campo">
-        <label for="correo">Correo electrónico</label>
-        <input id="correo" name="correo" type="email" required autocomplete="email" />
+
+        <label for="correo">
+          Email Address
+        </label>
+
+        <input
+          id="correo"
+          name="correo"
+          type="email"
+          required
+          autocomplete="email"
+          placeholder="you@example.com"
+        />
+
       </div>
+
+      <!-- PHONE NUMBER -->
+
       <div class="campo">
-        <label for="telefono">Teléfono <span class="campo__ayuda">(opcional)</span></label>
-        <input id="telefono" name="telefono" type="tel" autocomplete="tel" />
+
+        <label for="telefono">
+          Phone Number
+          <span class="campo__ayuda">
+            (Optional)
+          </span>
+        </label>
+
+        <input
+          id="telefono"
+          name="telefono"
+          type="tel"
+          autocomplete="tel"
+          placeholder="(404) 555-0123"
+        />
+
       </div>
+
+      <!-- INQUIRY SUBJECT -->
+
       <div class="campo">
-        <label for="asunto">Motivo</label>
-        <select id="asunto" name="asunto">
-          <option>Consulta sobre un vino</option>
-          <option>Pedido y envíos</option>
-          <option>Productos personalizados para un evento</option>
-          <option>Visita a la bodega</option>
-          <option>Otra cosa</option>
+
+        <label for="asunto">
+          Reason for Contact
+        </label>
+
+        <select
+          id="asunto"
+          name="asunto"
+        >
+
+          <option>
+            General Product Question
+          </option>
+
+          <option>
+            Existing Order
+          </option>
+
+          <option>
+            Shipping and Delivery
+          </option>
+
+          <option>
+            Custom Brimless Hat Request
+          </option>
+
+          <option>
+            Bulk or Corporate Order
+          </option>
+
+          <option>
+            Returns and Order Issues
+          </option>
+
+          <option>
+            Brand Partnership or Collaboration
+          </option>
+
+          <option>
+            Other Inquiry
+          </option>
+
         </select>
+
       </div>
+
+      <!-- OPTIONAL ORDER NUMBER -->
+
       <div class="campo campo--ancho">
-        <label for="mensaje">Mensaje</label>
-        <textarea id="mensaje" name="mensaje" rows="6" required></textarea>
+
+        <label for="pedido">
+          Order Number
+          <span class="campo__ayuda">
+            (Optional)
+          </span>
+        </label>
+
+        <input
+          id="pedido"
+          name="pedido"
+          type="text"
+          placeholder="Enter your order number, if applicable"
+        />
+
       </div>
+
+      <!-- CUSTOMER MESSAGE -->
+
+      <div class="campo campo--ancho">
+
+        <label for="mensaje">
+          Your Message
+        </label>
+
+        <textarea
+          id="mensaje"
+          name="mensaje"
+          rows="6"
+          required
+          placeholder="Tell us how we can help..."
+        ></textarea>
+
+      </div>
+
+      <!-- SUBMIT BUTTON -->
+
       <div class="campo--ancho formulario__pie">
-        <button class="boton boton--primario" type="submit">Preparar el correo <Icono nombre="flecha" /></button>
-        <p class="campo__ayuda">Tus datos solo se usan para responderte. También puedes llamarnos al 957 66 42 37.</p>
+
+        <button
+          class="boton boton--primario"
+          type="submit"
+        >
+          Prepare Email
+          <Icono nombre="flecha" />
+        </button>
+
+        <p class="campo__ayuda">
+          This form opens your email application.
+          Your message is not sent until you send it
+          from your email account.
+          You can also call us at
+          <a href={`tel:${phoneLink}`}>
+            {contactPhone}
+          </a>.
+        </p>
+
       </div>
+
     </form>
+
   </section>
+
 </Base>
 
 <script>
   function montarFormulario() {
-    const form = document.querySelector<HTMLFormElement>('[data-formulario]');
+
+    const form =
+      document.querySelector<HTMLFormElement>(
+        '[data-formulario]'
+      );
+
     if (!form) return;
+
+    // Prevent duplicate event listeners during Astro navigation.
+    if (form.dataset.initialized === 'true') return;
+
+    form.dataset.initialized = 'true';
+
     form.addEventListener('submit', (e) => {
+
       e.preventDefault();
+
       if (!form.reportValidity()) return;
+
       const d = new FormData(form);
-      const val = (k: string) => String(d.get(k) ?? '').trim();
-      const lineas = [`Nombre: ${val('nombre')}`, `Correo: ${val('correo')}`];
-      if (val('telefono')) lineas.push(`Teléfono: ${val('telefono')}`);
-      const cuerpo = [...lineas, '', val('mensaje')].join('\n');
-      location.href = `mailto:info@nobrimhat.com?subject=${encodeURIComponent(val('asunto'))}&body=${encodeURIComponent(cuerpo)}`;
+
+      const val = (k: string) =>
+        String(d.get(k) ?? '').trim();
+
+      const email =
+        form.dataset.contactEmail ??
+        'nobrimhat@icloud.com';
+
+      // Prepare the customer contact information.
+
+      const lineas = [
+
+        'NO BRIM HAT — CUSTOMER INQUIRY',
+
+        '',
+
+        `Full Name: ${val('nombre')}`,
+
+        `Email Address: ${val('correo')}`,
+
+      ];
+
+      // Include the phone number when provided.
+
+      if (val('telefono')) {
+
+        lineas.push(
+          `Phone Number: ${val('telefono')}`
+        );
+
+      }
+
+      // Include the order number when provided.
+
+      if (val('pedido')) {
+
+        lineas.push(
+          `Order Number: ${val('pedido')}`
+        );
+
+      }
+
+      lineas.push(
+        `Reason for Contact: ${val('asunto')}`
+      );
+
+      // Prepare the email body.
+
+      const cuerpo = [
+
+        ...lineas,
+
+        '',
+
+        'Message:',
+
+        val('mensaje'),
+
+        '',
+
+        'Sent from NoBrimHat.com',
+
+      ].join('\n');
+
+      // Prepare the email subject.
+
+      const subject =
+        `No Brim Hat — ${val('asunto')}`;
+
+      // Open the customer's default email application.
+
+      location.href =
+        `mailto:${email}` +
+        `?subject=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(cuerpo)}`;
+
     });
+
   }
-  document.addEventListener('astro:page-load', montarFormulario);
+
+  // Initialize on the first page load.
+
+  montarFormulario();
+
+  // Reinitialize after Astro page navigation.
+
+  document.addEventListener(
+    'astro:page-load',
+    montarFormulario
+  );
 </script>
 
 <style>
+
+  /* DIRECT CONTACT BUTTONS */
+
   .directo {
     display: grid;
     gap: 4px;
     padding: 16px 22px;
     border-radius: 20px;
     background: var(--blanco);
-    font-size: clamp(1.1rem, calc(1.4vw / var(--zoom)), 1.4rem);
+
+    font-size: clamp(
+      1.1rem,
+      calc(1.4vw / var(--zoom)),
+      1.4rem
+    );
+
     font-weight: 800;
     letter-spacing: -0.02em;
     text-decoration: none;
+    overflow-wrap: anywhere;
     transition: transform 0.25s var(--curva);
   }
 
   .directo:hover {
     transform: translateY(-2px);
   }
+
+  /* ONLINE BUSINESS INFORMATION */
 
   .sedes__titulo {
     margin-top: 16px;
@@ -153,7 +566,13 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
     display: grid;
     justify-items: start;
     gap: 16px;
-    padding: clamp(24px, calc(3vw / var(--zoom)), 36px);
+
+    padding: clamp(
+      24px,
+      calc(3vw / var(--zoom)),
+      36px
+    );
+
     border-radius: var(--radio-g);
     background: var(--blanco);
   }
@@ -166,15 +585,27 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
 
   .sede__dir {
     display: grid;
+    gap: 8px;
     font-style: normal;
     color: var(--texto-2);
     line-height: 1.6;
   }
 
+  /* CONTACT FORM SECTION */
+
   .formulario-seccion {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(32px, calc(5vw / var(--zoom)), 72px);
+
+    grid-template-columns:
+      minmax(0, 0.8fr)
+      minmax(0, 1.2fr);
+
+    gap: clamp(
+      32px,
+      calc(5vw / var(--zoom)),
+      72px
+    );
+
     align-items: start;
   }
 
@@ -183,11 +614,42 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
     gap: 20px;
   }
 
+  /* ONLINE BUSINESS CONTACT DETAILS */
+
+  .contacto-online {
+    display: grid;
+    gap: 8px;
+    padding: 24px;
+    border-radius: var(--radio-g);
+    background: var(--cal-2);
+    color: var(--texto-2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .contacto-online strong {
+    color: var(--hierro);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .contacto-online a {
+    overflow-wrap: anywhere;
+  }
+
+  /* CUSTOMER CONTACT FORM */
+
   .formulario {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
-    padding: clamp(24px, calc(3vw / var(--zoom)), 36px);
+
+    padding: clamp(
+      24px,
+      calc(3vw / var(--zoom)),
+      36px
+    );
+
     border-radius: var(--radio-g);
     background: var(--blanco);
   }
@@ -208,11 +670,21 @@ const mapa = (consulta: string) => `https://www.google.com/maps/search/?api=1&qu
     min-width: 14rem;
   }
 
+  .formulario__pie .campo__ayuda a {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  /* MOBILE RESPONSIVE DESIGN */
+
   @media (max-width: 900px) {
+
     .sedes,
     .formulario-seccion,
     .formulario {
       grid-template-columns: 1fr;
     }
+
   }
+
 </style>

@@ -2,105 +2,954 @@
 import Base from '../../layouts/Base.astro';
 import NavAdmin from '../../components/NavAdmin.astro';
 import Miniatura from '../../components/Miniatura.astro';
-import { actualizarProducto, articulos } from '../../lib/catalogo';
+
+import {
+  actualizarProducto,
+  articulos
+} from '../../lib/catalogo';
+
+import {
+  products,
+  collection,
+  getStripePriceId
+} from '../../data/vinos';
 
 export const prerender = false;
 
+// ==========================================
+// ADMIN PRODUCT MANAGEMENT
+// ==========================================
+
 let error = '';
-if (Astro.request.method === 'POST') {
-  const d = await Astro.request.formData();
-  const sku = Number(d.get('sku'));
-  const stockTexto = String(d.get('stock') ?? '').trim();
-  try {
-    await actualizarProducto(sku, {
-      precio_cent: Math.round(Number(String(d.get('precio')).replace(',', '.')) * 100),
-      stock: stockTexto === '' ? null : Number(stockTexto),
-      activo: d.get('activo') === 'si',
-    });
-    return Astro.redirect(`/admin/productos?guardado=${sku}#fila-${sku}`);
-  } catch (e) {
-    error = (e as Error).message;
-    Astro.response.status = 400;
-  }
+
+// ==========================================
+// USD CURRENCY FORMATTING
+// ==========================================
+
+function formatUSD(cents: number): string {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
 }
 
-const guardado = Number(Astro.url.searchParams.get('guardado'));
-const lista = [...(await articulos(true)).values()]; // sin caché: el admin ve lo guardado
+// ==========================================
+// STRIPE PRODUCT LOOKUP
+// ==========================================
+
+function getStripeProductId(sku: number): string {
+  if (sku === collection.id) {
+    return collection.stripeProductId;
+  }
+
+  const product = products.find((item) =>
+    item.variaciones.some(
+      (variation) => variation.id === sku
+    )
+  );
+
+  return product?.stripeProductId ?? '';
+}
+
+// ==========================================
+// UPDATE PRODUCT
+// ==========================================
+
+if (Astro.request.method === 'POST') {
+
+  const d = await Astro.request.formData();
+
+  const sku = Number(d.get('sku'));
+
+  const priceText = String(
+    d.get('precio') ?? ''
+  ).trim();
+
+  const stockTexto = String(
+    d.get('stock') ?? ''
+  ).trim();
+
+  try {
+
+    // Validate the product SKU.
+
+    if (!Number.isSafeInteger(sku) || sku <= 0) {
+      throw new Error('Invalid product SKU.');
+    }
+
+    // Validate USD pricing.
+
+    if (!/^\d+(\.\d{1,2})?$/.test(priceText)) {
+      throw new Error(
+        'Enter a valid USD price with no more than two decimal places.'
+      );
+    }
+
+    const price = Number(priceText);
+
+    const priceCents = Math.round(price * 100);
+
+    if (
+      !Number.isFinite(price) ||
+      !Number.isSafeInteger(priceCents) ||
+      price < 0
+    ) {
+      throw new Error(
+        'Product price must be a valid non-negative USD amount.'
+      );
+    }
+
+    // Validate inventory quantity.
+
+    const stock =
+      stockTexto === ''
+        ? null
+        : Number(stockTexto);
+
+    if (
+      stock !== null &&
+      (
+        !Number.isSafeInteger(stock) ||
+        stock < 0
+      )
+    ) {
+      throw new Error(
+        'Inventory must be a non-negative whole number.'
+      );
+    }
+
+    // Update the existing product database.
+    // All monetary values are stored in US cents.
+
+    await actualizarProducto(sku, {
+      precio_cent: priceCents,
+      stock: stock,
+      activo: d.get('activo') === 'si',
+    });
+
+    return Astro.redirect(
+      `/admin/productos?guardado=${sku}#fila-${sku}`
+    );
+
+  } catch (e) {
+
+    error =
+      e instanceof Error
+        ? e.message
+        : 'Unable to update the product. Please try again.';
+
+    Astro.response.status = 400;
+
+  }
+
+}
+
+// ==========================================
+// LOAD CURRENT PRODUCT INVENTORY
+// ==========================================
+
+const guardado = Number(
+  Astro.url.searchParams.get('guardado')
+);
+
+// Bypass the catalog cache so administrators
+// immediately see saved changes.
+
+const lista = [
+  ...(await articulos(true)).values()
+];
+
+// ==========================================
+// INVENTORY STATISTICS
+// ==========================================
+
+const totalProducts = lista.length;
+
+const activeProducts = lista.filter(
+  (product) => product.activo
+).length;
+
+const soldOutProducts = lista.filter(
+  (product) => product.stock === 0
+).length;
+
+const inactiveProducts = lista.filter(
+  (product) => !product.activo
+).length;
+
+const availableProducts = lista.filter(
+  (product) =>
+    product.activo &&
+    product.stock !== 0
+).length;
+
 ---
 
-<Base titulo="Productos" descripcion="Precios y stock" privada>
+<Base
+  titulo="Product Management"
+  descripcion="Manage USD pricing, inventory and product availability"
+  privada
+>
+
   <section class="admin contenedor">
-    <NavAdmin titulo="Productos" />
-    <p class="lectura">
-      Cambia precio, stock y si se vende. <strong>Stock vacío</strong> = sin control (nunca se agota). Los textos y las
-      fotos se editan en <code>src/data/vinos.ts</code>.
-    </p>
-    {error && <p class="aviso aviso--error" role="alert">{error}</p>}
+
+    <NavAdmin titulo="Products" />
+
+    <!-- ================================== -->
+    <!-- ADMIN PAGE INTRODUCTION -->
+    <!-- ================================== -->
+
+    <div class="admin-intro">
+
+      <p class="antetitulo">
+        NO BRIM HAT
+      </p>
+
+      <h1 class="admin-title">
+        Product Management
+      </h1>
+
+      <p class="lectura">
+        Manage product pricing in US dollars,
+        inventory quantities and product availability.
+        All prices are displayed in USD.
+      </p>
+
+      <p class="lectura">
+        <strong>Empty inventory field</strong>
+        means unlimited inventory.
+        Enter <strong>0</strong> to mark a product
+        as sold out.
+        Product descriptions and photographs
+        can be edited in
+        <code>src/data/vinos.ts</code>.
+      </p>
+
+    </div>
+
+    <!-- ================================== -->
+    <!-- INVENTORY OVERVIEW -->
+    <!-- ================================== -->
+
+    <div class="inventory-overview">
+
+      <div class="inventory-card">
+
+        <span class="inventory-label">
+          Total Products
+        </span>
+
+        <strong class="inventory-value">
+          {totalProducts}
+        </strong>
+
+      </div>
+
+      <div class="inventory-card">
+
+        <span class="inventory-label">
+          Available
+        </span>
+
+        <strong class="inventory-value inventory-value--green">
+          {availableProducts}
+        </strong>
+
+      </div>
+
+      <div class="inventory-card">
+
+        <span class="inventory-label">
+          Sold Out
+        </span>
+
+        <strong class="inventory-value inventory-value--red">
+          {soldOutProducts}
+        </strong>
+
+      </div>
+
+      <div class="inventory-card">
+
+        <span class="inventory-label">
+          Inactive
+        </span>
+
+        <strong class="inventory-value">
+          {inactiveProducts}
+        </strong>
+
+      </div>
+
+    </div>
+
+    <!-- ================================== -->
+    <!-- STRIPE PAYMENT NOTICE -->
+    <!-- ================================== -->
+
+    <div class="stripe-notice">
+
+      <div class="stripe-notice__heading">
+
+        <span class="stripe-logo">
+          stripe
+        </span>
+
+        <strong>
+          Stripe Payment Processing
+        </strong>
+
+      </div>
+
+      <p>
+        No Brim Hat uses Stripe for secure
+        payment processing.
+        All product prices are listed in USD.
+      </p>
+
+      <p>
+        Changes made here update your local product
+        database. If your checkout uses Stripe Price IDs,
+        update the corresponding Stripe price separately
+        to keep both systems synchronized.
+      </p>
+
+      <a
+        href="https://dashboard.stripe.com/products"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="stripe-dashboard-link"
+      >
+        Open Stripe Product Catalog ↗
+      </a>
+
+    </div>
+
+    <!-- ================================== -->
+    <!-- ERROR MESSAGE -->
+    <!-- ================================== -->
+
+    {
+      error && (
+
+        <p
+          class="aviso aviso--error"
+          role="alert"
+        >
+          {error}
+        </p>
+
+      )
+    }
+
+    <!-- ================================== -->
+    <!-- SUCCESS MESSAGE -->
+    <!-- ================================== -->
+
+    {
+      guardado > 0 &&
+      lista.some((item) => item.sku === guardado) && (
+
+        <p
+          class="success-notice"
+          role="status"
+        >
+          ✓ Product settings saved successfully.
+        </p>
+
+      )
+    }
+
+    <!-- ================================== -->
+    <!-- PRODUCT INVENTORY TABLE -->
+    <!-- ================================== -->
 
     <div class="tabla-caja">
+
       <table class="tabla">
+
         <thead>
+
           <tr>
-            <th>Producto</th>
-            <th>Precio (€)</th>
-            <th>Stock</th>
-            <th>A la venta</th>
-            <th><span class="oculto-visual">Guardar</span></th>
+
+            <th>
+              Product
+            </th>
+
+            <th>
+              Price (USD)
+            </th>
+
+            <th>
+              Inventory
+            </th>
+
+            <th>
+              Status
+            </th>
+
+            <th>
+              Available for Sale
+            </th>
+
+            <th>
+              Stripe
+            </th>
+
+            <th>
+              <span class="oculto-visual">
+                Save Changes
+              </span>
+            </th>
+
           </tr>
+
         </thead>
+
         <tbody>
+
           {
             lista.map((a) => {
+
               const f = `p-${a.sku}`;
-              return (
-                <tr id={`fila-${a.sku}`} class:list={[guardado === a.sku && 'recien']}>
-                  <td>
-                    <div class="producto">
-                      <Miniatura articulo={a} tam={40} />
-                      <span>
-                        <strong>{a.nombre}</strong>
-                        <br />
-                        <small>{a.formato} · SKU {a.sku}</small>
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <label class="oculto-visual" for={`${f}-precio`}>Precio de {a.nombre}, {a.formato}</label>
-                    <input class="dato" id={`${f}-precio`} form={f} name="precio" type="number" min="0" step="0.01" required value={(a.precio_cent / 100).toFixed(2)} />
-                  </td>
-                  <td>
-                    <label class="oculto-visual" for={`${f}-stock`}>Stock de {a.nombre}, {a.formato}</label>
-                    <input class="dato" id={`${f}-stock`} form={f} name="stock" type="number" min="0" step="1" placeholder="∞" value={a.stock ?? ''} />
-                  </td>
-                  <td>
-                    <label class="interruptor">
-                      <input form={f} type="checkbox" name="activo" value="si" checked={a.activo} />
-                      <span class="oculto-visual">{a.nombre}, {a.formato} a la venta</span>
-                    </label>
-                  </td>
-                  <td class="num">
-                    <form id={f} method="post" data-astro-reload>
-                      <input type="hidden" name="sku" value={a.sku} />
-                      <button class="boton boton--primario boton--pequeno" type="submit">
-                        {guardado === a.sku ? 'Guardado ✓' : 'Guardar'}
-                      </button>
-                    </form>
-                  </td>
-                </tr>
+
+              const stripeProductId =
+                getStripeProductId(a.sku);
+
+              const stripePriceId =
+                getStripePriceId(a.sku);
+
+              const stripeConfigured = Boolean(
+                stripeProductId &&
+                stripePriceId &&
+                stripeProductId.startsWith('prod_') &&
+                stripePriceId.startsWith('price_') &&
+                !stripeProductId.includes('REPLACE') &&
+                !stripePriceId.includes('REPLACE')
               );
+
+              const isSoldOut = a.stock === 0;
+
+              const isAvailable =
+                a.activo && !isSoldOut;
+
+              return (
+
+                <tr
+                  id={`fila-${a.sku}`}
+                  class:list={[
+                    guardado === a.sku && 'recien'
+                  ]}
+                >
+
+                  <!-- PRODUCT INFORMATION -->
+
+                  <td>
+
+                    <div class="producto">
+
+                      <Miniatura
+                        articulo={a}
+                        tam={40}
+                      />
+
+                      <span>
+
+                        <strong>
+                          {a.nombre}
+                        </strong>
+
+                        <br />
+
+                        <small>
+                          {a.formato} · SKU {a.sku}
+                        </small>
+
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  <!-- USD PRICE -->
+
+                  <td>
+
+                    <label
+                      class="oculto-visual"
+                      for={`${f}-precio`}
+                    >
+                      USD price for {a.nombre},
+                      {a.formato}
+                    </label>
+
+                    <div class="price-field">
+
+                      <span
+                        class="currency-symbol"
+                        aria-hidden="true"
+                      >
+                        $
+                      </span>
+
+                      <input
+                        class="dato dato--price"
+                        id={`${f}-precio`}
+                        form={f}
+                        name="precio"
+                        type="number"
+                        inputmode="decimal"
+                        min="0"
+                        step="0.01"
+                        required
+                        value={
+                          (a.precio_cent / 100)
+                            .toFixed(2)
+                        }
+                      />
+
+                    </div>
+
+                    <small class="current-price">
+                      Current: {formatUSD(a.precio_cent)}
+                    </small>
+
+                  </td>
+
+                  <!-- INVENTORY QUANTITY -->
+
+                  <td>
+
+                    <label
+                      class="oculto-visual"
+                      for={`${f}-stock`}
+                    >
+                      Inventory for {a.nombre},
+                      {a.formato}
+                    </label>
+
+                    <input
+                      class="dato"
+                      id={`${f}-stock`}
+                      form={f}
+                      name="stock"
+                      type="number"
+                      inputmode="numeric"
+                      min="0"
+                      step="1"
+                      placeholder="Unlimited"
+                      value={a.stock ?? ''}
+                    />
+
+                    <small class="stock-description">
+
+                      {
+                        a.stock === null
+                          ? 'Unlimited inventory'
+                          : a.stock === 0
+                            ? 'Out of stock'
+                            : `${a.stock} available`
+                      }
+
+                    </small>
+
+                  </td>
+
+                  <!-- PRODUCT STATUS -->
+
+                  <td>
+
+                    <span
+                      class:list={[
+                        'product-status',
+
+                        isAvailable &&
+                          'product-status--available',
+
+                        isSoldOut &&
+                          'product-status--soldout',
+
+                        !a.activo &&
+                          !isSoldOut &&
+                          'product-status--inactive'
+                      ]}
+                    >
+
+                      {
+                        isSoldOut
+                          ? 'Sold Out'
+                          : a.activo
+                            ? 'Available'
+                            : 'Inactive'
+                      }
+
+                    </span>
+
+                  </td>
+
+                  <!-- AVAILABLE FOR SALE -->
+
+                  <td>
+
+                    <label class="interruptor">
+
+                      <input
+                        form={f}
+                        type="checkbox"
+                        name="activo"
+                        value="si"
+                        checked={a.activo}
+                      />
+
+                      <span class="oculto-visual">
+                        Make {a.nombre},
+                        {a.formato} available for sale
+                      </span>
+
+                    </label>
+
+                  </td>
+
+                  <!-- STRIPE PRODUCT INFORMATION -->
+
+                  <td>
+
+                    <div class="stripe-product">
+
+                      {
+                        stripeConfigured ? (
+
+                          <>
+
+                            <span class="stripe-status stripe-status--connected">
+                              Stripe IDs set
+                            </span>
+
+                            <a
+                              class="stripe-product-link"
+                              href={`https://dashboard.stripe.com/products/${stripeProductId}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              View Product ↗
+                            </a>
+
+                            <details class="stripe-details">
+
+                              <summary>
+                                View Stripe IDs
+                              </summary>
+
+                              <div class="stripe-id">
+
+                                <small>
+                                  Product ID
+                                </small>
+
+                                <code>
+                                  {stripeProductId}
+                                </code>
+
+                              </div>
+
+                              <div class="stripe-id">
+
+                                <small>
+                                  Price ID
+                                </small>
+
+                                <code>
+                                  {stripePriceId}
+                                </code>
+
+                              </div>
+
+                            </details>
+
+                          </>
+
+                        ) : (
+
+                          <span class="stripe-status stripe-status--missing">
+                            Not Configured
+                          </span>
+
+                        )
+                      }
+
+                    </div>
+
+                  </td>
+
+                  <!-- SAVE PRODUCT -->
+
+                  <td class="num">
+
+                    <form
+                      id={f}
+                      method="post"
+                      data-astro-reload
+                    >
+
+                      <input
+                        type="hidden"
+                        name="sku"
+                        value={a.sku}
+                      />
+
+                      <button
+                        class="boton boton--primario boton--pequeno"
+                        type="submit"
+                      >
+
+                        {
+                          guardado === a.sku
+                            ? 'Saved ✓'
+                            : 'Save'
+                        }
+
+                      </button>
+
+                    </form>
+
+                  </td>
+
+                </tr>
+
+              );
+
             })
           }
+
         </tbody>
+
       </table>
+
     </div>
+
+    <!-- ================================== -->
+    <!-- INVENTORY MANAGEMENT INFORMATION -->
+    <!-- ================================== -->
+
+    <div class="inventory-help">
+
+      <h2>
+        Inventory Management
+      </h2>
+
+      <div class="inventory-help__grid">
+
+        <div class="inventory-help__item">
+
+          <strong>
+            Unlimited Inventory
+          </strong>
+
+          <p>
+            Leave the inventory field empty for
+            products that can be continuously
+            produced or customized.
+          </p>
+
+        </div>
+
+        <div class="inventory-help__item">
+
+          <strong>
+            Limited Edition Products
+          </strong>
+
+          <p>
+            Enter the exact number of hats available.
+            For a one-of-one custom hat, enter 1.
+          </p>
+
+        </div>
+
+        <div class="inventory-help__item">
+
+          <strong>
+            Sold Out Products
+          </strong>
+
+          <p>
+            Set inventory to 0 to mark a product
+            as sold out and prevent purchases
+            through the existing inventory checks.
+          </p>
+
+        </div>
+
+        <div class="inventory-help__item">
+
+          <strong>
+            Inactive Products
+          </strong>
+
+          <p>
+            Uncheck Available for Sale to disable
+            purchasing without deleting the product
+            from your catalog.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================================== -->
+    <!-- USD PRICING INFORMATION -->
+    <!-- ================================== -->
+
+    <div class="pricing-help">
+
+      <h2>
+        USD Pricing Reference
+      </h2>
+
+      <p>
+        Product prices are entered in US dollars
+        and stored internally as US cents.
+      </p>
+
+      <div class="pricing-help__table">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>
+                Product
+              </th>
+
+              <th>
+                USD Price
+              </th>
+
+              <th>
+                Database Value
+              </th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr>
+
+              <td>
+                Standard No Brim Hat
+              </td>
+
+              <td>
+                $88.00
+              </td>
+
+              <td>
+                8800
+              </td>
+
+            </tr>
+
+            <tr>
+
+              <td>
+                4 Pack Collection
+              </td>
+
+              <td>
+                $333.00
+              </td>
+
+              <td>
+                33300
+              </td>
+
+            </tr>
+
+            <tr>
+
+              <td>
+                Free Shipping Threshold
+              </td>
+
+              <td>
+                $100.00
+              </td>
+
+              <td>
+                10000
+              </td>
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+    <footer class="admin-footer">
+
+      <p>
+        NO BRIM HAT · Product Administration
+      </p>
+
+      <p>
+        Handcrafted in Atlanta by the Wizard of Hahz.
+      </p>
+
+      <p>
+        Currency: USD · Active listings: {activeProducts}
+      </p>
+
+    </footer>
+
   </section>
+
 </Base>
 
 <style>
+
+  /* ====================================== */
+  /* ORIGINAL ADMIN LAYOUT */
+  /* ====================================== */
+
   .admin {
     display: grid;
     gap: 24px;
-    padding-block: clamp(32px, calc(5vw / var(--zoom)), 64px) clamp(64px, calc(8vw / var(--zoom)), 112px);
+
+    padding-block:
+      clamp(
+        32px,
+        calc(5vw / var(--zoom)),
+        64px
+      )
+      clamp(
+        64px,
+        calc(8vw / var(--zoom)),
+        112px
+      );
+  }
+
+  .admin-intro {
+    display: grid;
+    gap: 12px;
+  }
+
+  .admin-title {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
   }
 
   .producto {
@@ -114,13 +963,127 @@ const lista = [...(await articulos(true)).values()]; // sin caché: el admin ve 
     color: var(--texto-2);
   }
 
+  .tabla-caja {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .tabla {
+    min-width: 950px;
+  }
+
+  /* ====================================== */
+  /* INVENTORY OVERVIEW */
+  /* ====================================== */
+
+  .inventory-overview {
+    display: grid;
+
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+
+    gap: 16px;
+  }
+
+  .inventory-card {
+    display: grid;
+    gap: 12px;
+
+    padding: 24px;
+
+    border: 1px solid rgba(23, 20, 18, 0.1);
+    border-radius: 16px;
+
+    background: var(--blanco);
+  }
+
+  .inventory-label {
+    color: var(--texto-2);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .inventory-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .inventory-value--green {
+    color: #15803d;
+  }
+
+  .inventory-value--red {
+    color: #b91c1c;
+  }
+
+  /* ====================================== */
+  /* STRIPE NOTICE */
+  /* ====================================== */
+
+  .stripe-notice {
+    display: grid;
+    gap: 12px;
+
+    padding: 24px;
+
+    border: 1px solid #d9d5ff;
+    border-radius: 16px;
+
+    background: #f7f6ff;
+    color: #29264d;
+  }
+
+  .stripe-notice__heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .stripe-logo {
+    color: #635bff;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.07em;
+  }
+
+  .stripe-notice p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .stripe-dashboard-link {
+    width: fit-content;
+
+    color: #635bff;
+
+    font-size: 0.875rem;
+    font-weight: 800;
+
+    text-decoration: none;
+  }
+
+  .stripe-dashboard-link:hover {
+    text-decoration: underline;
+  }
+
+  /* ====================================== */
+  /* PRICE AND INVENTORY INPUTS */
+  /* ====================================== */
+
   .dato {
     width: 7.5rem;
     min-height: 44px;
+
     padding: 8px 12px;
+
     border: 2px solid rgba(23, 20, 18, 0.2);
     border-radius: 12px;
+
     background: var(--cal);
+
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
@@ -130,20 +1093,380 @@ const lista = [...(await articulos(true)).values()]; // sin caché: el admin ve 
     border-color: var(--persiana);
   }
 
+  .dato::placeholder {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .price-field {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: fit-content;
+  }
+
+  .currency-symbol {
+    position: absolute;
+    left: 12px;
+
+    color: var(--texto-2);
+
+    font-weight: 800;
+
+    pointer-events: none;
+  }
+
+  .dato--price {
+    padding-left: 26px;
+  }
+
+  .current-price,
+  .stock-description {
+    display: block;
+
+    margin-top: 6px;
+
+    font-size: 0.75rem;
+  }
+
+  /* ====================================== */
+  /* PRODUCT AVAILABILITY */
+  /* ====================================== */
+
   .interruptor input {
     width: calc(24px / var(--zoom));
     height: calc(24px / var(--zoom));
+
     accent-color: var(--persiana);
+
+    cursor: pointer;
   }
+
+  .product-status {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 12px;
+
+    border-radius: 999px;
+
+    font-size: 0.75rem;
+    font-weight: 800;
+
+    white-space: nowrap;
+  }
+
+  .product-status--available {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .product-status--soldout {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .product-status--inactive {
+    background: #e5e7eb;
+    color: #4b5563;
+  }
+
+  /* ====================================== */
+  /* STRIPE PRODUCT DETAILS */
+  /* ====================================== */
+
+  .stripe-product {
+    display: grid;
+    gap: 8px;
+
+    min-width: 130px;
+  }
+
+  .stripe-status {
+    display: inline-flex;
+
+    width: fit-content;
+
+    padding: 5px 10px;
+
+    border-radius: 999px;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    white-space: nowrap;
+  }
+
+  .stripe-status--connected {
+    background: #ede9fe;
+    color: #5b21b6;
+  }
+
+  .stripe-status--missing {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .stripe-product-link {
+    color: #635bff;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    text-decoration: none;
+  }
+
+  .stripe-product-link:hover {
+    text-decoration: underline;
+  }
+
+  .stripe-details {
+    font-size: 0.75rem;
+  }
+
+  .stripe-details summary {
+    cursor: pointer;
+    color: var(--texto-2);
+  }
+
+  .stripe-id {
+    display: grid;
+    gap: 4px;
+
+    margin-top: 10px;
+  }
+
+  .stripe-id code {
+    display: block;
+
+    max-width: 180px;
+
+    overflow-wrap: anywhere;
+
+    font-size: 0.7rem;
+  }
+
+  /* ====================================== */
+  /* SAVE NOTIFICATIONS */
+  /* ====================================== */
 
   .recien {
     background: #eef3ef;
   }
 
-  code {
-    font-size: 0.9em;
-    padding: 2px 6px;
-    border-radius: 6px;
+  .success-notice {
+    margin: 0;
+
+    padding: 16px 20px;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+
+    background: #f0fdf4;
+    color: #166534;
+
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+
+  /* ====================================== */
+  /* INVENTORY MANAGEMENT HELP */
+  /* ====================================== */
+
+  .inventory-help,
+  .pricing-help {
+    display: grid;
+    gap: 16px;
+
+    padding: 24px;
+
+    border-radius: 16px;
+
     background: var(--cal-2);
   }
+
+  .inventory-help h2,
+  .pricing-help h2 {
+    margin: 0;
+
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .inventory-help__grid {
+    display: grid;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+  }
+
+  .inventory-help__item {
+    display: grid;
+    gap: 8px;
+
+    padding: 18px;
+
+    border-radius: 12px;
+
+    background: var(--blanco);
+  }
+
+  .inventory-help__item strong {
+    font-size: 0.9375rem;
+  }
+
+  .inventory-help__item p {
+    margin: 0;
+
+    color: var(--texto-2);
+
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  /* ====================================== */
+  /* USD PRICING REFERENCE */
+  /* ====================================== */
+
+  .pricing-help p {
+    margin: 0;
+
+    color: var(--texto-2);
+
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .pricing-help__table {
+    overflow-x: auto;
+  }
+
+  .pricing-help__table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .pricing-help__table th,
+  .pricing-help__table td {
+    padding: 12px;
+
+    border-bottom:
+      1px solid rgba(23, 20, 18, 0.1);
+
+    text-align: left;
+
+    font-size: 0.875rem;
+  }
+
+  .pricing-help__table th {
+    font-weight: 800;
+  }
+
+  /* ====================================== */
+  /* CODE FORMATTING */
+  /* ====================================== */
+
+  code {
+    font-size: 0.9em;
+
+    padding: 2px 6px;
+
+    border-radius: 6px;
+
+    background: var(--cal-2);
+  }
+
+  /* ====================================== */
+  /* ADMIN FOOTER */
+  /* ====================================== */
+
+  .admin-footer {
+    display: grid;
+    gap: 6px;
+
+    padding-top: 24px;
+
+    border-top:
+      1px solid rgba(23, 20, 18, 0.1);
+
+    color: var(--texto-2);
+
+    text-align: center;
+    font-size: 0.8125rem;
+  }
+
+  .admin-footer p {
+    margin: 0;
+  }
+
+  /* ====================================== */
+  /* TABLET RESPONSIVE DESIGN */
+  /* ====================================== */
+
+  @media (max-width: 900px) {
+
+    .inventory-overview {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+
+    .inventory-card {
+      padding: 18px;
+    }
+
+    .inventory-value {
+      font-size: 2rem;
+    }
+
+    .stripe-notice {
+      padding: 18px;
+    }
+
+  }
+
+  /* ====================================== */
+  /* MOBILE RESPONSIVE DESIGN */
+  /* ====================================== */
+
+  @media (max-width: 600px) {
+
+    .admin {
+      gap: 18px;
+    }
+
+    .inventory-overview {
+      gap: 10px;
+    }
+
+    .inventory-card {
+      padding: 16px;
+    }
+
+    .inventory-label {
+      font-size: 0.75rem;
+    }
+
+    .inventory-help__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .inventory-help,
+    .pricing-help {
+      padding: 16px;
+    }
+
+    .stripe-notice__heading {
+      gap: 10px;
+    }
+
+    .pricing-help__table th,
+    .pricing-help__table td {
+      padding: 10px 8px;
+      font-size: 0.75rem;
+    }
+
+  }
+
 </style>

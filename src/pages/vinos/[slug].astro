@@ -3,19 +3,47 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Icono from '../../components/Icono.astro';
 import TarjetaVino from '../../components/TarjetaVino.astro';
-import { catalogo, type VariacionTienda } from '../../lib/catalogo';
-import { ENVIO_GRATIS_DESDE, euros } from '../../data/vinos';
+
+import {
+  catalogo,
+  type VariacionTienda
+} from '../../lib/catalogo';
+
+import {
+  ENVIO_GRATIS_DESDE,
+  euros,
+  products,
+  collection
+} from '../../data/vinos';
+
 import camo from '../../assets/fotos/camo.jpg';
 
 export const prerender = false;
 
 const { vinos, pack } = await catalogo();
-const slug = Astro.params.slug;
-const vino = vinos.find((v) => v.slug === slug);
-const esPack = slug === pack.slug;
-if (!vino && !esPack) return new Response(null, { status: 404 }); // Astro renders 404.astro
 
-type Opcion = { sku: number; etiqueta: string; formato: string; precio: number; disponible: boolean };
+const slug = Astro.params.slug;
+
+const vino = vinos.find((v) => v.slug === slug);
+
+const esPack = slug === pack.slug;
+
+if (!vino && !esPack) {
+  return new Response(null, { status: 404 });
+}
+
+// ==========================================
+// PRODUCT PURCHASE OPTIONS
+// ==========================================
+
+type Opcion = {
+  sku: number;
+  etiqueta: string;
+  formato: string;
+  precio: number;
+  disponible: boolean;
+};
+
 const opciones: Opcion[] = vino
   ? vino.variaciones.map((x: VariacionTienda) => ({
       sku: x.id,
@@ -24,227 +52,1319 @@ const opciones: Opcion[] = vino
       precio: x.precio,
       disponible: x.activo && x.stock !== 0,
     }))
-  : [{ sku: pack.sku, etiqueta: 'Collection', formato: 'Five-piece collection', precio: pack.precio, disponible: pack.activo && pack.stock !== 0 }];
-const elegida = opciones.find((o) => o.disponible) ?? opciones[0]!;
+  : [
+      {
+        sku: pack.sku,
+        etiqueta: 'Collection',
+        formato: 'Four-piece collection',
+        precio: pack.precio,
+        disponible: pack.activo && pack.stock !== 0,
+      },
+    ];
+
+const elegida =
+  opciones.find((o) => o.disponible) ?? opciones[0]!;
+
 const hayVenta = opciones.some((o) => o.disponible);
 
+// ==========================================
+// PRODUCT INFORMATION
+// ==========================================
+
 const nombre = vino ? vino.corto : pack.nombre;
-const imagen = vino?.recorte ?? (vino ? vino.imagen : pack.imagen);
+
+const imagen =
+  vino?.recorte ?? (vino ? vino.imagen : pack.imagen);
+
 const recorte = Boolean(vino?.recorte);
-const otros = [...vinos.filter((v) => v.slug !== slug)].slice(0, esPack ? 4 : 3);
-const esencias = vinos.filter((v) => v.gama === '5 Essences');
+
+// ==========================================
+// PRODUCT IMAGE GALLERY
+// ==========================================
+
+const originalProduct = products.find(
+  (product) => product.slug === slug
+);
+
+const galleryImages: string[] = esPack
+  ? collection.gallery ?? []
+  : originalProduct?.gallery ?? [];
+
+const gallery = [
+  {
+    src: imagen.src,
+    alt: `${nombre} - Main product image`,
+    label: 'Main view',
+    original: true,
+  },
+
+  ...galleryImages.map((src, index) => ({
+    src,
+    alt: `${nombre} - Additional view ${index + 1}`,
+    label: `View ${index + 2}`,
+    original: false,
+  })),
+];
+
+// ==========================================
+// RELATED PRODUCTS
+// ==========================================
+
+const otros = [
+  ...vinos.filter((v) => v.slug !== slug)
+].slice(0, esPack ? 4 : 3);
+
+const esencias = vinos.filter(
+  (v) =>
+    v.gama === '5 Essences' &&
+    collection.incluye.includes(v.nombre)
+);
+
+// ==========================================
+// PRODUCT SEO STRUCTURED DATA
+// ==========================================
 
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Product',
+
   name: vino ? vino.nombre : pack.nombre,
-  description: vino ? vino.resumen : pack.resumen,
-  brand: { '@type': 'Brand', name: vino ? vino.gama : '5 Essences' },
+
+  description: vino
+    ? vino.resumen
+    : pack.resumen,
+
+  image: gallery.map((item) =>
+    new URL(
+      item.src,
+      Astro.site ?? Astro.url
+    ).href
+  ),
+
+  brand: {
+    '@type': 'Brand',
+    name: 'No Brim Hat',
+  },
+
   offers: opciones.map((o) => ({
     '@type': 'Offer',
+
     name: o.formato,
+
     price: o.precio.toFixed(2),
+
     priceCurrency: 'USD',
-    availability: o.disponible ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-    url: new URL(Astro.url.pathname, Astro.site).href,
+
+    availability: o.disponible
+      ? 'https://schema.org/InStock'
+      : 'https://schema.org/OutOfStock',
+
+    url: new URL(
+      Astro.url.pathname,
+      Astro.site ?? Astro.url
+    ).href,
   })),
 };
 ---
 
-<Base titulo={nombre} descripcion={vino ? `${vino.nombre}. ${vino.gancho}` : pack.gancho}>
+<Base
+  titulo={nombre}
+  descripcion={
+    vino
+      ? `${vino.nombre}. ${vino.gancho}`
+      : pack.gancho
+  }
+>
+
+  <!-- ====================================== -->
+  <!-- PRODUCT PAGE -->
+  <!-- ====================================== -->
+
   <article class="ficha contenedor" data-producto>
+
     <nav class="migas" aria-label="Breadcrumb">
+
       <a href="/vinos">Shop</a>
+
       <span aria-hidden="true">/</span>
-      <span aria-current="page">{nombre}</span>
+
+      <span aria-current="page">
+        {nombre}
+      </span>
+
     </nav>
 
     <div class="ficha__rejilla">
-      <div class="ficha__visual">
-        <div class:list={['nicho ficha__nicho', !recorte && 'nicho--oscuro']}>
-          <Image
-            src={imagen}
-            class={recorte ? 'recorte' : 'foto'}
-            alt={`Product image of ${vino ? vino.nombre : pack.nombre}`}
-            widths={recorte ? [260, 420, 600] : [480, 720, 1000]}
-            sizes="(max-width: 900px) 90vw, 520px"
-            loading="eager"
-            fetchpriority="high"
-            transition:name={`botella-${slug}`}
-          />
+
+      <!-- ================================== -->
+      <!-- PRODUCT IMAGE GALLERY -->
+      <!-- ================================== -->
+
+      <div class="ficha__visual" data-product-gallery>
+
+        <div class="gallery-stage">
+
+          <div
+            class:list={[
+              'nicho ficha__nicho',
+              !recorte && 'nicho--oscuro'
+            ]}
+            data-gallery-stage
+          >
+
+            <!-- Original optimized product image -->
+
+            <Image
+              src={imagen}
+              class={recorte ? 'recorte' : 'foto'}
+              alt={`Product image of ${nombre}`}
+              widths={
+                recorte
+                  ? [260, 420, 600]
+                  : [480, 720, 1000]
+              }
+              sizes="(max-width: 900px) 90vw, 520px"
+              loading="eager"
+              fetchpriority="high"
+              transition:name={`botella-${slug}`}
+              data-gallery-original
+            />
+
+            <!-- Additional product image display -->
+
+            <img
+              class="gallery-preview"
+              alt=""
+              data-gallery-preview
+              hidden
+            />
+
+            {
+              gallery.length > 1 && (
+                <>
+
+                  <button
+                    type="button"
+                    class="gallery-arrow gallery-arrow--previous"
+                    data-gallery-previous
+                    aria-label="Previous product image"
+                  >
+                    &#10094;
+                  </button>
+
+                  <button
+                    type="button"
+                    class="gallery-arrow gallery-arrow--next"
+                    data-gallery-next
+                    aria-label="Next product image"
+                  >
+                    &#10095;
+                  </button>
+
+                  <span
+                    class="gallery-counter"
+                    data-gallery-counter
+                    aria-live="polite"
+                  >
+                    1 / {gallery.length}
+                  </span>
+
+                </>
+              )
+            }
+
+          </div>
+
+          {
+            vino?.monograma && (
+              <span
+                class:list={[
+                  'pegatina pegatina--mono ficha__mono',
+                  `mono--${vino.monograma}`
+                ]}
+                aria-hidden="true"
+              >
+                {vino.monograma}
+              </span>
+            )
+          }
+
+          {
+            vino?.slug === 'og-brimless-braves' && (
+              <span
+                class="pegatina pegatina--albero ficha__joya"
+              >
+                Signature Edition
+              </span>
+            )
+          }
+
         </div>
-        {vino?.monograma && <span class:list={['pegatina pegatina--mono ficha__mono', `mono--${vino.monograma}`]} aria-hidden="true">{vino.monograma}</span>}
-        {vino?.slug === 'og-brimless-braves' && <span class="pegatina pegatina--albero ficha__joya">Signature Edition</span>}
+
+        <!-- Product image thumbnails -->
+
+        {
+          gallery.length > 1 && (
+
+            <div
+              class="product-gallery"
+              aria-label="Product image gallery"
+            >
+
+              {
+                gallery.map((item, index) => (
+
+                  <button
+                    type="button"
+
+                    class:list={[
+                      'product-gallery__item',
+                      index === 0 && 'is-active'
+                    ]}
+
+                    data-gallery-thumbnail
+
+                    data-gallery-index={index}
+
+                    data-gallery-src={item.src}
+
+                    data-gallery-alt={item.alt}
+
+                    aria-label={`Show ${item.label}`}
+
+                    aria-pressed={
+                      index === 0 ? 'true' : 'false'
+                    }
+                  >
+
+                    {
+                      item.original ? (
+
+                        <Image
+                          src={imagen}
+                          alt={item.alt}
+                          width={180}
+                          loading="lazy"
+                        />
+
+                      ) : (
+
+                        <img
+                          src={item.src}
+                          alt={item.alt}
+                          width="180"
+                          height="180"
+                          loading="lazy"
+                          decoding="async"
+                        />
+
+                      )
+                    }
+
+                  </button>
+
+                ))
+              }
+
+            </div>
+
+          )
+        }
+
+        {
+          gallery.length > 1 && (
+            <p class="gallery-instructions">
+              Select an image to explore the details.
+            </p>
+          )
+        }
+
       </div>
 
-      <div class="ficha__info">
-        <ul class="ficha__etiquetas" role="list">
-          <li>{vino ? vino.gama : '5 Essences'}</li>
-          {vino && <li>{vino.estilo}</li>}
-          <li>NO BRIM HAT</li>
-        </ul>
-        <h1 class="titular titular--2 ficha__titulo">{nombre}</h1>
-        <p class="ficha__gancho">{vino ? vino.gancho : pack.gancho}</p>
-        <p class="lectura">{vino ? vino.resumen : pack.resumen}</p>
+      <!-- ================================== -->
+      <!-- PRODUCT INFORMATION -->
+      <!-- ================================== -->
 
-        <form class="compra" data-form-compra data-nombre={nombre}>
+      <div class="ficha__info">
+
+        <ul class="ficha__etiquetas" role="list">
+
+          <li>
+            {
+              vino?.gama === 'Marqués de la Vega'
+                ? 'Premium Collection'
+                : 'Signature Collection'
+            }
+          </li>
+
+          {
+            vino && <li>{vino.estilo}</li>
+          }
+
+          <li>NO BRIM HAT</li>
+
+        </ul>
+
+        <h1 class="titular titular--2 ficha__titulo">
+          {nombre}
+        </h1>
+
+        <p class="ficha__gancho">
+          {vino ? vino.gancho : pack.gancho}
+        </p>
+
+        <p class="lectura">
+          {vino ? vino.resumen : pack.resumen}
+        </p>
+
+        <!-- ================================== -->
+        <!-- PURCHASE FORM -->
+        <!-- ================================== -->
+
+        <form
+          class="compra"
+          data-form-compra
+          data-nombre={nombre}
+        >
+
           {
             vino ? (
+
               <fieldset class="compra__formatos">
-                <legend class="etiqueta-campo">Purchase option</legend>
-                {opciones.map((o) => (
-                  <label class="formato">
-                    <input type="radio" name="sku" value={o.sku} data-precio={o.precio} checked={o.sku === elegida.sku} disabled={!o.disponible} />
-                    <span class="formato__etiqueta">{o.etiqueta}</span>
-                    <span class="formato__detalle">{o.formato}</span>
-                    <span class="formato__precio precio">{o.disponible ? euros(o.precio) : 'Sold out'}</span>
-                  </label>
-                ))}
+
+                <legend class="etiqueta-campo">
+                  Purchase option
+                </legend>
+
+                {
+                  opciones.map((o) => (
+
+                    <label class="formato">
+
+                      <input
+                        type="radio"
+                        name="sku"
+                        value={o.sku}
+                        data-precio={o.precio}
+                        checked={o.sku === elegida.sku}
+                        disabled={!o.disponible}
+                      />
+
+                      <span class="formato__etiqueta">
+                        {o.etiqueta}
+                      </span>
+
+                      <span class="formato__detalle">
+                        {o.formato}
+                      </span>
+
+                      <span class="formato__precio precio">
+
+                        {
+                          o.disponible
+                            ? euros(o.precio)
+                            : 'Sold out'
+                        }
+
+                      </span>
+
+                    </label>
+
+                  ))
+                }
+
               </fieldset>
+
             ) : (
-              <input type="hidden" name="sku" value={pack.sku} data-precio={pack.precio} />
+
+              <input
+                type="hidden"
+                name="sku"
+                value={pack.sku}
+                data-precio={pack.precio}
+              />
+
             )
           }
 
           <div class="compra__fila">
+
             <div class="cantidad">
-              <label class="etiqueta-campo" for="unidades">Quantity</label>
+
+              <label
+                class="etiqueta-campo"
+                for="unidades"
+              >
+                Quantity
+              </label>
+
               <div class="cantidad__mandos">
-                <button class="boton-icono" type="button" data-restar aria-label="Decrease quantity"><Icono nombre="menos" /></button>
-                <input id="unidades" name="unidades" type="number" inputmode="numeric" min="1" max="99" value="1" />
-                <button class="boton-icono" type="button" data-sumar aria-label="Increase quantity"><Icono nombre="mas" /></button>
+
+                <button
+                  class="boton-icono"
+                  type="button"
+                  data-restar
+                  aria-label="Decrease quantity"
+                  disabled={!hayVenta}
+                >
+                  <Icono nombre="menos" />
+                </button>
+
+                <input
+                  id="unidades"
+                  name="unidades"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="99"
+                  value="1"
+                  disabled={!hayVenta}
+                />
+
+                <button
+                  class="boton-icono"
+                  type="button"
+                  data-sumar
+                  aria-label="Increase quantity"
+                  disabled={!hayVenta}
+                >
+                  <Icono nombre="mas" />
+                </button>
+
               </div>
+
             </div>
+
             <p class="compra__total">
-              <span class="etiqueta-campo">Total</span>
-              <output class="precio" data-total>{euros(elegida.precio)}</output>
+
+              <span class="etiqueta-campo">
+                Total
+              </span>
+
+              <output class="precio" data-total>
+                {euros(elegida.precio)}
+              </output>
+
             </p>
+
           </div>
 
-          <button class="boton boton--comprar boton--bloque compra__boton" type="submit" disabled={!hayVenta}>
+          <button
+            class="boton boton--comprar boton--bloque compra__boton"
+            type="submit"
+            disabled={!hayVenta}
+          >
+
             <Icono nombre="mas" />
-            {hayVenta ? 'Add to cart' : 'Sold out'}
+
+            {
+              hayVenta
+                ? 'Add to cart'
+                : 'Sold out'
+            }
+
           </button>
+
         </form>
 
+        <!-- ================================== -->
+        <!-- PURCHASE GUARANTEES -->
+        <!-- ================================== -->
+
         <ul class="garantias" role="list">
-          <li><Icono nombre="sol" tam={20} /> Free shipping on eligible orders of {euros(ENVIO_GRATIS_DESDE)} or more</li>
-          <li><Icono nombre="bolsa" tam={20} /> Secure card payments (Stripe)</li>
-          <li><Icono nombre="usuario" tam={20} /> Track your order from your account</li>
+
+          <li>
+
+            <Icono nombre="sol" tam={20} />
+
+            Free shipping on eligible orders of
+            {euros(ENVIO_GRATIS_DESDE)} or more
+
+          </li>
+
+          <li>
+
+            <Icono nombre="bolsa" tam={20} />
+
+            Secure card payments powered by Stripe
+
+          </li>
+
+          <li>
+
+            <Icono nombre="usuario" tam={20} />
+
+            Track your order from your account
+
+          </li>
+
         </ul>
+
+        <div class="handmade-notice">
+
+          <strong>
+            Handmade in Atlanta
+          </strong>
+
+          <p>
+            Individually customized by the Wizard of Hahz.
+            Please allow 2–4 weeks for preparation
+            and fulfillment.
+          </p>
+
+        </div>
+
       </div>
+
     </div>
+
   </article>
+
+  <!-- ====================================== -->
+  <!-- PRODUCT DETAILS -->
+  <!-- ====================================== -->
 
   {
     vino ? (
-      <section class="cata fondo-cal-2 seccion" aria-labelledby="cata-titulo">
+
+      <section
+        class="cata fondo-cal-2 seccion"
+        aria-labelledby="cata-titulo"
+      >
+
         <div class="contenedor">
-          <p class="antetitulo revela">The finer details</p>
-          <h2 id="cata-titulo" class="titular titular--2 revela">
-            Product <span class="cursiva">details.</span>
+
+          <p class="antetitulo revela">
+            The finer details
+          </p>
+
+          <h2
+            id="cata-titulo"
+            class="titular titular--2 revela"
+          >
+
+            Product
+            <span class="cursiva">details.</span>
+
           </h2>
+
           <dl class="cata__rejilla">
-            <div class="cata__bloque cata__bloque--color revela">
-              <dt class="antetitulo">Colorway</dt>
-              <dd>{vino.cata.color}</dd>
+
+            <div
+              class="cata__bloque cata__bloque--color revela"
+            >
+
+              <dt class="antetitulo">
+                Colorway
+              </dt>
+
+              <dd>
+                {vino.cata.color}
+              </dd>
+
             </div>
+
             <div class="cata__bloque revela">
-              <dt class="antetitulo">Materials &amp; Design</dt>
-              <dd>{vino.cata.aroma}</dd>
+
+              <dt class="antetitulo">
+                Materials &amp; Design
+              </dt>
+
+              <dd>
+                {vino.cata.aroma}
+              </dd>
+
             </div>
+
             <div class="cata__bloque revela">
-              <dt class="antetitulo">Fit &amp; Comfort</dt>
-              <dd>{vino.cata.boca}</dd>
+
+              <dt class="antetitulo">
+                Fit &amp; Comfort
+              </dt>
+
+              <dd>
+                {vino.cata.boca}
+              </dd>
+
             </div>
-            <div class="cata__bloque cata__bloque--crianza revela">
-              <dt class="antetitulo">Custom Craftsmanship</dt>
-              <dd>{vino.crianza}</dd>
+
+            <div
+              class="cata__bloque cata__bloque--crianza revela"
+            >
+
+              <dt class="antetitulo">
+                Custom Craftsmanship
+              </dt>
+
+              <dd>
+                {vino.crianza}
+              </dd>
+
             </div>
+
           </dl>
+
         </div>
+
       </section>
+
     ) : (
-      <section class="cata fondo-cal-2 seccion" aria-labelledby="incluye-titulo">
+
+      <section
+        class="cata fondo-cal-2 seccion"
+        aria-labelledby="incluye-titulo"
+      >
+
         <div class="contenedor">
-          <p class="antetitulo">What’s included</p>
-          <h2 id="incluye-titulo" class="titular titular--2">
-            The complete <span class="cursiva">collection.</span>
+
+          <p class="antetitulo">
+            What’s included
+          </p>
+
+          <h2
+            id="incluye-titulo"
+            class="titular titular--2"
+          >
+
+            The complete
+            <span class="cursiva">collection.</span>
+
           </h2>
+
           <ul class="incluye" role="list">
-            {esencias.map((v) => (
-              <li>
-                <a class:list={['incluye__vino', `mono--${v.monograma}`]} href={`/vinos/${v.slug}`}>
-                  <span class="incluye__mono" aria-hidden="true">{v.monograma}</span>
-                  <span class="incluye__nombre">{v.corto}</span>
-                  <span class="incluye__gancho">{v.gancho}</span>
-                </a>
-              </li>
-            ))}
+
+            {
+              esencias.map((v) => (
+
+                <li>
+
+                  <a
+                    class:list={[
+                      'incluye__vino',
+                      `mono--${v.monograma}`
+                    ]}
+                    href={`/vinos/${v.slug}`}
+                  >
+
+                    <span
+                      class="incluye__mono"
+                      aria-hidden="true"
+                    >
+                      {v.monograma}
+                    </span>
+
+                    <span class="incluye__nombre">
+                      {v.corto}
+                    </span>
+
+                    <span class="incluye__gancho">
+                      {v.gancho}
+                    </span>
+
+                  </a>
+
+                </li>
+
+              ))
+            }
+
           </ul>
+
         </div>
+
       </section>
+
     )
   }
 
-  <section class="soleras oscuro" aria-labelledby="soleras-titulo">
+  <!-- ====================================== -->
+  <!-- HANDCRAFTED IN ATLANTA -->
+  <!-- ====================================== -->
+
+  <section
+    class="soleras oscuro"
+    aria-labelledby="soleras-titulo"
+  >
+
     <div class="contenedor soleras__rejilla">
+
       <div class="soleras__foto arco--redondo">
-        <Image src={camo} alt="NO BRIM HAT collection" widths={[320, 480, 640]} sizes="(max-width: 800px) 70vw, 360px" />
+
+        <Image
+          src={camo}
+          alt="NO BRIM HAT collection"
+          widths={[320, 480, 640]}
+          sizes="(max-width: 800px) 70vw, 360px"
+        />
+
       </div>
+
       <div class="soleras__texto">
-        <p class="antetitulo">Handmade in ATL</p>
-        <h2 id="soleras-titulo" class="titular titular--2">All style. <span class="cursiva">Zero brim.</span></h2>
-        <p class="lectura">
-          Classic headwear reimagined with a clean, brimless silhouette. Each custom hat is individually transformed by hand in Atlanta by the Wizard of Hahz.
+
+        <p class="antetitulo">
+          Handmade in ATL
         </p>
-        <a class="boton boton--albero" href="/produccion">Explore the process <Icono nombre="flecha" /></a>
+
+        <h2
+          id="soleras-titulo"
+          class="titular titular--2"
+        >
+
+          All style.
+          <span class="cursiva">Zero brim.</span>
+
+        </h2>
+
+        <p class="lectura">
+
+          Classic headwear reimagined with a clean,
+          brimless silhouette. Each custom hat is
+          individually transformed by hand in Atlanta
+          by the Wizard of Hahz.
+
+        </p>
+
+        <a
+          class="boton boton--albero"
+          href="/produccion"
+        >
+
+          Explore the process
+
+          <Icono nombre="flecha" />
+
+        </a>
+
       </div>
+
     </div>
+
   </section>
 
-  <section class="seccion contenedor" aria-labelledby="otros-titulo">
-    <p class="antetitulo">Explore the collection</p>
-    <h2 id="otros-titulo" class="titular titular--2 otros__titulo">You may <span class="cursiva">also like.</span></h2>
+  <!-- ====================================== -->
+  <!-- RELATED PRODUCTS -->
+  <!-- ====================================== -->
+
+  <section
+    class="seccion contenedor"
+    aria-labelledby="otros-titulo"
+  >
+
+    <p class="antetitulo">
+      Explore the collection
+    </p>
+
+    <h2
+      id="otros-titulo"
+      class="titular titular--2 otros__titulo"
+    >
+
+      You may
+      <span class="cursiva">also like.</span>
+
+    </h2>
+
     <ul class="otros" role="list">
-      {otros.map((v) => <li><TarjetaVino producto={v} /></li>)}
-      {!esPack && <li><TarjetaVino producto={pack} /></li>}
+
+      {
+        otros.map((v) => (
+
+          <li>
+            <TarjetaVino producto={v} />
+          </li>
+
+        ))
+      }
+
+      {
+        !esPack && (
+
+          <li>
+            <TarjetaVino producto={pack} />
+          </li>
+
+        )
+      }
+
     </ul>
+
   </section>
 
-  <script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(ld)}
+  />
+
 </Base>
 
+<!-- ======================================== -->
+<!-- PRODUCT PAGE JAVASCRIPT -->
+<!-- ======================================== -->
+
 <script>
+
   import { euros } from '../../lib/pedido.ts';
 
+  // ========================================
+  // PURCHASE QUANTITY AND TOTAL
+  // ========================================
+
   function montarCompra() {
-    const form = document.querySelector<HTMLFormElement>('[data-form-compra]');
+
+    const form =
+      document.querySelector<HTMLFormElement>(
+        '[data-form-compra]'
+      );
+
     if (!form) return;
-    const unidades = form.querySelector<HTMLInputElement>('input[name="unidades"]')!;
-    const total = form.querySelector<HTMLOutputElement>('[data-total]')!;
+
+    if (form.dataset.initialized === 'true') {
+      return;
+    }
+
+    const unidades =
+      form.querySelector<HTMLInputElement>(
+        'input[name="unidades"]'
+      );
+
+    const total =
+      form.querySelector<HTMLOutputElement>(
+        '[data-total]'
+      );
+
+    if (!unidades || !total) return;
+
+    form.dataset.initialized = 'true';
+
     const actualizar = () => {
-      const n = Math.max(1, Math.min(99, Math.round(Number(unidades.value) || 1)));
+
+      const n = Math.max(
+        1,
+        Math.min(
+          99,
+          Math.round(Number(unidades.value) || 1)
+        )
+      );
+
       unidades.value = String(n);
-      const sel = form.querySelector<HTMLInputElement>('input[name="sku"]:checked, input[name="sku"][type="hidden"]');
-      total.textContent = euros(Math.round(Number(sel?.dataset.precio ?? 0) * 100) * n);
+
+      const sel =
+        form.querySelector<HTMLInputElement>(
+          'input[name="sku"]:checked, input[name="sku"][type="hidden"]'
+        );
+
+      total.textContent = euros(
+        Math.round(
+          Number(sel?.dataset.precio ?? 0) * 100
+        ) * n
+      );
+
     };
+
     form.addEventListener('change', actualizar);
-    form.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement;
-      if (t.closest('[data-sumar]')) unidades.value = String(Number(unidades.value) + 1);
-      else if (t.closest('[data-restar]')) unidades.value = String(Number(unidades.value) - 1);
-      else return;
+
+    form.addEventListener('click', (event) => {
+
+      const target = event.target;
+
+      if (!(target instanceof Element)) return;
+
+      if (target.closest('[data-sumar]')) {
+
+        unidades.value = String(
+          Number(unidades.value) + 1
+        );
+
+      } else if (target.closest('[data-restar]')) {
+
+        unidades.value = String(
+          Number(unidades.value) - 1
+        );
+
+      } else {
+
+        return;
+
+      }
+
       actualizar();
+
     });
+
     actualizar();
+
   }
-  document.addEventListener('astro:page-load', montarCompra);
+
+  // ========================================
+  // PRODUCT IMAGE GALLERY
+  // ========================================
+
+  function mountProductGallery() {
+
+    const galleries =
+      document.querySelectorAll<HTMLElement>(
+        '[data-product-gallery]'
+      );
+
+    galleries.forEach((gallery) => {
+
+      if (gallery.dataset.initialized === 'true') {
+        return;
+      }
+
+      const original =
+        gallery.querySelector<HTMLImageElement>(
+          '[data-gallery-original]'
+        );
+
+      const preview =
+        gallery.querySelector<HTMLImageElement>(
+          '[data-gallery-preview]'
+        );
+
+      const thumbnails = Array.from(
+        gallery.querySelectorAll<HTMLButtonElement>(
+          '[data-gallery-thumbnail]'
+        )
+      );
+
+      const previous =
+        gallery.querySelector<HTMLButtonElement>(
+          '[data-gallery-previous]'
+        );
+
+      const next =
+        gallery.querySelector<HTMLButtonElement>(
+          '[data-gallery-next]'
+        );
+
+      const counter =
+        gallery.querySelector<HTMLElement>(
+          '[data-gallery-counter]'
+        );
+
+      if (
+        !original ||
+        !preview ||
+        thumbnails.length === 0
+      ) {
+        return;
+      }
+
+      gallery.dataset.initialized = 'true';
+
+      let currentIndex = 0;
+
+      let requestVersion = 0;
+
+      function updateSelection(index: number) {
+
+        currentIndex = index;
+
+        thumbnails.forEach((thumbnail, position) => {
+
+          const active = position === index;
+
+          thumbnail.classList.toggle(
+            'is-active',
+            active
+          );
+
+          thumbnail.setAttribute(
+            'aria-pressed',
+            active ? 'true' : 'false'
+          );
+
+        });
+
+        if (counter) {
+
+          counter.textContent =
+            `${index + 1} / ${thumbnails.length}`;
+
+        }
+
+      }
+
+      function showImage(index: number) {
+
+        const normalizedIndex =
+          (
+            index +
+            thumbnails.length
+          ) % thumbnails.length;
+
+        const selected =
+          thumbnails[normalizedIndex];
+
+        if (!selected) return;
+
+        const version = ++requestVersion;
+
+        // Restore the original Astro image.
+
+        if (normalizedIndex === 0) {
+
+          original!.hidden = false;
+
+          preview!.hidden = true;
+
+          updateSelection(0);
+
+          return;
+
+        }
+
+        const source =
+          selected.dataset.gallerySrc;
+
+        const alt =
+          selected.dataset.galleryAlt ?? '';
+
+        if (!source) return;
+
+        // Load the image before replacing the
+        // current image to prevent blank previews.
+
+        const loader = new window.Image();
+
+        loader.onload = () => {
+
+          if (version !== requestVersion) return;
+
+          preview!.src = source;
+
+          preview!.alt = alt;
+
+          original!.hidden = true;
+
+          preview!.hidden = false;
+
+          updateSelection(normalizedIndex);
+
+        };
+
+        loader.onerror = () => {
+
+          if (version !== requestVersion) return;
+
+          console.warn(
+            'Product gallery image could not load:',
+            source
+          );
+
+          selected.disabled = true;
+
+          selected.classList.add('is-unavailable');
+
+          selected.setAttribute(
+            'aria-label',
+            'Image unavailable'
+          );
+
+        };
+
+        loader.src = source;
+
+      }
+
+      // Thumbnail navigation.
+
+      thumbnails.forEach((thumbnail, index) => {
+
+        thumbnail.addEventListener('click', () => {
+
+          showImage(index);
+
+        });
+
+        const image =
+          thumbnail.querySelector('img');
+
+        if (image && index !== 0) {
+
+          const markUnavailable = () => {
+
+            thumbnail.disabled = true;
+
+            thumbnail.classList.add(
+              'is-unavailable'
+            );
+
+          };
+
+          image.addEventListener(
+            'error',
+            markUnavailable
+          );
+
+          if (
+            image.complete &&
+            image.naturalWidth === 0
+          ) {
+
+            markUnavailable();
+
+          }
+
+        }
+
+      });
+
+      // Skip unavailable images when using arrows.
+
+      function navigate(direction: number) {
+
+        for (
+          let step = 1;
+          step <= thumbnails.length;
+          step++
+        ) {
+
+          const index =
+            (
+              currentIndex +
+              direction * step +
+              thumbnails.length
+            ) % thumbnails.length;
+
+          if (!thumbnails[index].disabled) {
+
+            showImage(index);
+
+            return;
+
+          }
+
+        }
+
+      }
+
+      previous?.addEventListener('click', () => {
+
+        navigate(-1);
+
+      });
+
+      next?.addEventListener('click', () => {
+
+        navigate(1);
+
+      });
+
+      // Keyboard navigation.
+
+      gallery.addEventListener(
+        'keydown',
+        (event) => {
+
+          if (event.key === 'ArrowLeft') {
+
+            event.preventDefault();
+
+            navigate(-1);
+
+          }
+
+          if (event.key === 'ArrowRight') {
+
+            event.preventDefault();
+
+            navigate(1);
+
+          }
+
+        }
+      );
+
+      // Mobile swipe navigation.
+
+      const stage =
+        gallery.querySelector<HTMLElement>(
+          '[data-gallery-stage]'
+        );
+
+      let touchStartX = 0;
+
+      let touchStartY = 0;
+
+      stage?.addEventListener(
+        'touchstart',
+        (event) => {
+
+          touchStartX =
+            event.changedTouches[0].screenX;
+
+          touchStartY =
+            event.changedTouches[0].screenY;
+
+        },
+        { passive: true }
+      );
+
+      stage?.addEventListener(
+        'touchend',
+        (event) => {
+
+          const differenceX =
+            touchStartX -
+            event.changedTouches[0].screenX;
+
+          const differenceY =
+            touchStartY -
+            event.changedTouches[0].screenY;
+
+          if (
+            Math.abs(differenceX) < 50 ||
+            Math.abs(differenceX) <
+            Math.abs(differenceY)
+          ) {
+
+            return;
+
+          }
+
+          navigate(differenceX > 0 ? 1 : -1);
+
+        },
+        { passive: true }
+      );
+
+    });
+
+  }
+
+  // Initialize on initial page load and Astro
+  // client-side page transitions.
+
+  function initializeProductPage() {
+
+    montarCompra();
+
+    mountProductGallery();
+
+  }
+
+  initializeProductPage();
+
+  document.addEventListener(
+    'astro:page-load',
+    initializeProductPage
+  );
+
 </script>
 
+<!-- ======================================== -->
+<!-- PRODUCT PAGE STYLING -->
+<!-- ======================================== -->
+
 <style>
+
   .ficha {
-    padding-block: 24px clamp(64px, calc(8vw / var(--zoom)), 112px);
+    padding-block:
+      24px
+      clamp(64px, calc(8vw / var(--zoom)), 112px);
   }
 
   .migas {
@@ -264,8 +1384,14 @@ const ld = {
 
   .ficha__rejilla {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, calc(5vw / var(--zoom)), 80px);
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    gap: clamp(
+      32px,
+      calc(5vw / var(--zoom)),
+      80px
+    );
     margin-top: 24px;
     align-items: start;
   }
@@ -273,6 +1399,7 @@ const ld = {
   .ficha__visual {
     position: sticky;
     top: 112px;
+    min-width: 0;
   }
 
   .ficha__nicho {
@@ -292,6 +1419,7 @@ const ld = {
     border-color: var(--cal);
     color: var(--blanco);
     font-size: 3rem;
+    pointer-events: none;
   }
 
   .ficha__joya {
@@ -299,24 +1427,194 @@ const ld = {
     top: 10%;
     right: -14px;
     --giro: 8deg;
+    pointer-events: none;
   }
 
   .mono--nyc {
     background: var(--am);
   }
+
   .mono--atl {
     background: var(--pc);
   }
+
   .mono--outkast {
     background: var(--ol);
   }
+
   .mono--happy {
     background: var(--cr);
     color: var(--hierro);
   }
+
   .mono--philly {
     background: var(--px);
   }
+
+  /* ====================================== */
+  /* PRODUCT IMAGE GALLERY */
+  /* ====================================== */
+
+  .gallery-stage {
+    position: relative;
+    width: 100%;
+  }
+
+  .gallery-stage .ficha__nicho {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  .gallery-stage [hidden] {
+    display: none !important;
+  }
+
+  .gallery-preview {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .product-gallery {
+    display: grid;
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  .product-gallery__item {
+    display: block;
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 5px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: var(--cal-2);
+    cursor: pointer;
+
+    transition:
+      border-color 0.2s ease,
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .product-gallery__item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    border-radius: 6px;
+  }
+
+  .product-gallery__item:hover {
+    border-color: var(--hierro);
+    transform: translateY(-2px);
+  }
+
+  .product-gallery__item.is-active {
+    border-color: var(--hierro);
+    opacity: 1;
+  }
+
+  .product-gallery__item:focus-visible {
+    outline: 3px solid var(--persiana);
+    outline-offset: 3px;
+  }
+
+  .product-gallery__item.is-unavailable {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .gallery-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.9);
+    color: #171717;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transform: translateY(-50%);
+
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .gallery-arrow:hover {
+    background: #171717;
+    color: #ffffff;
+  }
+
+  .gallery-arrow:focus-visible {
+    outline: 3px solid var(--persiana);
+    outline-offset: 3px;
+  }
+
+  .gallery-arrow--previous {
+    left: 12px;
+  }
+
+  .gallery-arrow--next {
+    right: 12px;
+  }
+
+  .gallery-counter {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    z-index: 3;
+
+    padding: 6px 14px;
+
+    border-radius: 999px;
+
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+
+    font-size: 0.8125rem;
+    font-weight: 600;
+
+    transform: translateX(-50%);
+  }
+
+  .gallery-instructions {
+    margin-top: 12px;
+    color: var(--texto-2);
+    text-align: center;
+    font-size: 0.8125rem;
+  }
+
+  /* ====================================== */
+  /* PRODUCT INFORMATION */
+  /* ====================================== */
 
   .ficha__info {
     display: flex;
@@ -341,29 +1639,45 @@ const ld = {
   }
 
   .ficha__titulo {
-    font-size: clamp(3rem, calc(5.5vw / var(--zoom)), 5.5rem);
+    font-size: clamp(
+      3rem,
+      calc(5.5vw / var(--zoom)),
+      5.5rem
+    );
   }
 
   .ficha__gancho {
     font-family: var(--fraunces);
     font-style: italic;
-    font-size: clamp(1.3rem, calc(1.2vw / var(--zoom)) + 0.9rem, 1.75rem);
+    font-size: clamp(
+      1.3rem,
+      calc(1.2vw / var(--zoom)) + 0.9rem,
+      1.75rem
+    );
     line-height: 1.3;
     color: var(--albero-osc);
   }
 
-  /* --- Purchase --- */
+  /* ====================================== */
+  /* PURCHASE FORM */
+  /* ====================================== */
+
   .compra {
     display: grid;
     gap: 20px;
-    padding: clamp(20px, calc(3vw / var(--zoom)), 32px);
+    padding: clamp(
+      20px,
+      calc(3vw / var(--zoom)),
+      32px
+    );
     border-radius: var(--radio-g);
     background: var(--blanco);
   }
 
   .compra__formatos {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin: 0;
     padding: 0;
@@ -383,6 +1697,7 @@ const ld = {
     border: 2px solid rgba(23, 20, 18, 0.15);
     border-radius: 20px;
     cursor: pointer;
+
     transition:
       border-color 0.2s,
       background-color 0.2s;
@@ -458,6 +1773,7 @@ const ld = {
     font-size: 1.125rem;
     font-weight: 800;
     -moz-appearance: textfield;
+    appearance: textfield;
   }
 
   .cantidad__mandos input::-webkit-inner-spin-button,
@@ -478,6 +1794,7 @@ const ld = {
 
   .compra__boton:disabled {
     opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .garantias {
@@ -499,10 +1816,34 @@ const ld = {
     color: var(--albero-osc);
   }
 
-  /* --- Product details --- */
+  .handmade-notice {
+    display: grid;
+    gap: 8px;
+    padding: 18px 20px;
+    border-radius: var(--radio);
+    background: var(--cal-2);
+  }
+
+  .handmade-notice strong {
+    font-size: 0.9375rem;
+    font-weight: 800;
+  }
+
+  .handmade-notice p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--texto-2);
+  }
+
+  /* ====================================== */
+  /* PRODUCT DETAILS */
+  /* ====================================== */
+
   .cata__rejilla {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin-top: 40px;
   }
@@ -536,9 +1877,14 @@ const ld = {
     color: var(--hierro);
   }
 
+  /* ====================================== */
+  /* FOUR HAT COLLECTION */
+  /* ====================================== */
+
   .incluye {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin-top: 40px;
     list-style: none;
@@ -578,15 +1924,28 @@ const ld = {
     font-size: 0.9375rem;
   }
 
-  /* --- Craftsmanship --- */
+  /* ====================================== */
+  /* CRAFTSMANSHIP */
+  /* ====================================== */
+
   .soleras {
-    padding-block: clamp(64px, calc(8vw / var(--zoom)), 104px);
+    padding-block: clamp(
+      64px,
+      calc(8vw / var(--zoom)),
+      104px
+    );
   }
 
   .soleras__rejilla {
     display: grid;
-    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
-    gap: clamp(32px, calc(6vw / var(--zoom)), 96px);
+    grid-template-columns:
+      minmax(0, 360px)
+      minmax(0, 1fr);
+    gap: clamp(
+      32px,
+      calc(6vw / var(--zoom)),
+      96px
+    );
     align-items: center;
   }
 
@@ -606,15 +1965,23 @@ const ld = {
     gap: 24px;
   }
 
-  /* --- Related products --- */
+  /* ====================================== */
+  /* RELATED PRODUCTS */
+  /* ====================================== */
+
   .otros__titulo {
     margin-top: 16px;
   }
 
   .otros {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(12px, calc(2vw / var(--zoom)), 24px);
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+    gap: clamp(
+      12px,
+      calc(2vw / var(--zoom)),
+      24px
+    );
     margin-top: 40px;
     list-style: none;
     padding: 0;
@@ -628,46 +1995,116 @@ const ld = {
     flex: 1;
   }
 
+  /* ====================================== */
+  /* TABLET RESPONSIVE DESIGN */
+  /* ====================================== */
+
   @media (max-width: 1100px) {
+
     .otros {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
     }
+
     .incluye {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
     }
+
     .cata__rejilla {
       grid-template-columns: 1fr;
     }
+
   }
 
+  /* ====================================== */
+  /* MOBILE RESPONSIVE DESIGN */
+  /* ====================================== */
+
   @media (max-width: 900px) {
+
     .ficha__rejilla {
       grid-template-columns: 1fr;
     }
+
     .ficha__visual {
       position: relative;
       top: 0;
       width: min(100%, 420px);
       margin-inline: auto;
     }
+
     .ficha__mono {
       left: 0;
       font-size: 2.2rem;
     }
+
     .ficha__joya {
       right: 0;
     }
+
     .soleras__rejilla {
       grid-template-columns: 1fr;
     }
+
     .soleras__foto {
       width: min(70%, 300px);
     }
+
+    .product-gallery {
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .product-gallery__item {
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .gallery-arrow {
+      width: 36px;
+      height: 36px;
+      font-size: 15px;
+    }
+
+    .gallery-arrow--previous {
+      left: 8px;
+    }
+
+    .gallery-arrow--next {
+      right: 8px;
+    }
+
+    .gallery-counter {
+      bottom: 10px;
+      font-size: 0.75rem;
+    }
+
   }
 
   @media (max-width: 420px) {
+
     .compra__formatos {
       grid-template-columns: 1fr;
     }
+
+    .product-gallery {
+      gap: 6px;
+    }
+
+    .gallery-instructions {
+      font-size: 0.75rem;
+    }
+
   }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .product-gallery__item,
+    .gallery-arrow {
+      transition: none;
+    }
+
+  }
+
 </style>

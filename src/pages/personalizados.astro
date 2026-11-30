@@ -7,88 +7,257 @@ import { ENVIO_GRATIS_DESDE, pack } from '../data/vinos';
 import brindis from '../assets/fotos/woman.jpg';
 import cata from '../assets/fotos/woman-wine.jpg';
 
-// Cada ocasión, una pegatina con su color y su giro.
+// Format the free shipping threshold in US dollars.
+const freeShippingThreshold = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+}).format(ENVIO_GRATIS_DESDE);
+
+// Each occasion has its own sticker color and rotation.
 const ocasiones = [
-  { texto: 'Bodas', clase: 'pegatina--albero', giro: -6 },
-  { texto: 'Comuniones', clase: 'pegatina--persiana', giro: 4 },
-  { texto: 'Bautizos', clase: 'oc--am', giro: -3 },
-  { texto: 'Empresa', clase: '', giro: 7 },
-  { texto: 'Aniversarios', clase: 'oc--ol', giro: -8 },
-  { texto: 'Ferias y congresos', clase: 'oc--cr', giro: 3 },
+  { texto: 'Personal Style', clase: 'pegatina--albero', giro: -6 },
+  { texto: 'Birthday Gifts', clase: 'pegatina--persiana', giro: 4 },
+  { texto: 'Sports Fans', clase: 'oc--am', giro: -3 },
+  { texto: 'Corporate Branding', clase: '', giro: 7 },
+  { texto: 'Special Events', clase: 'oc--ol', giro: -8 },
+  { texto: 'Fashion & Streetwear', clase: 'oc--cr', giro: 3 },
 ];
+
+// Custom hat ordering process.
 const pasos = [
-  { titulo: 'Nos escribes', texto: 'Ocasión, número de botellas, fecha y qué vino te gusta. Si no lo tienes claro, te asesoramos.' },
-  { titulo: 'Diseñamos la etiqueta', texto: 'Con vuestros nombres, la fecha, un logo de empresa o lo que haga falta. Te la enseñamos antes de imprimir nada.' },
-  { titulo: 'Lo preparamos y te llega', texto: `Embotellado, etiquetado y enviado. Envío gratis a península a partir de ${ENVIO_GRATIS_DESDE} €.` },
+  {
+    titulo: 'Tell Us Your Vision',
+    texto: 'Tell us which hat you want customized, your preferred style, the quantity you need, and your desired delivery date. If you are unsure, we can help you choose.',
+  },
+  {
+    titulo: 'We Customize Your Hat',
+    texto: 'The Wizard of Hahz transforms your selected hat into a unique brimless statement piece. We discuss your customization requirements before beginning the process.',
+  },
+  {
+    titulo: 'Handmade and Delivered',
+    texto: `Your hat is individually customized, cleaned, inspected, packaged, and shipped with care from Atlanta, Georgia. Estimated fulfillment is 2–4 weeks. Free shipping on eligible US orders of ${freeShippingThreshold} or more.`,
+  },
 ];
 ---
 
 <Base
-  titulo="Productos personalizados"
-  descripcion="Botellas de Bodegas Galán Portero con etiqueta personalizada para bodas, comuniones, empresas y celebraciones. Pide presupuesto sin compromiso."
+  titulo="Custom Brimless Hats"
+  descripcion="Order custom brimless hats handmade with love by the Wizard of Hahz in Atlanta, Georgia. Perfect for personal style, gifts, sports fans, corporate branding, and special events. Request a free custom order quote."
 >
-  <PortadaPagina antetitulo="Para tu evento especial" imagen={pack.imagen} alt="Las cinco botellas de 5 Essences, con la etiqueta a la vista" pegatina="Sin compromiso">
-    <Fragment slot="titulo">Con vuestro nombre <span class="cursiva">en la etiqueta.</span></Fragment>
-    <p>El mismo vino de siempre, con la etiqueta que vosotros queráis. Un detalle que se bebe y que la gente recuerda.</p>
+  <PortadaPagina
+    antetitulo="Your Hat. Your Style."
+    imagen={pack.imagen}
+    alt="No Brim Hat custom brimless headwear collection"
+    pegatina="Made for You"
+  >
+    <Fragment slot="titulo">
+      Your hat.
+      <span class="cursiva">Without the brim.</span>
+    </Fragment>
+
+    <p>
+      Turn your favorite hat into a one-of-a-kind brimless statement
+      piece. Individually customized by hand with love by the Wizard
+      of Hahz in Atlanta, Georgia.
+    </p>
+
     <Fragment slot="acciones">
-      <a class="boton boton--primario" href="/contacto">Pedir presupuesto <Icono nombre="flecha" /></a>
-      <a class="boton" href="tel:+34957664237">957 66 42 37</a>
+      <a class="boton boton--primario" href="/contacto">
+        Request a Custom Quote
+        <Icono nombre="flecha" />
+      </a>
+
+      <a class="boton" href="tel:+14048895545">
+        404-889-5545
+      </a>
     </Fragment>
   </PortadaPagina>
 
-  <section class="ocasiones fondo-cal-2 seccion" aria-labelledby="ocasiones-titulo">
+  <!-- CUSTOM HATS FOR EVERY OCCASION -->
+
+  <section
+    class="ocasiones fondo-cal-2 seccion"
+    aria-labelledby="ocasiones-titulo"
+  >
     <div class="contenedor">
-      <p class="antetitulo">Celebraciones y eventos</p>
-      <h2 id="ocasiones-titulo" class="titular titular--2 ocasiones__titulo">Para qué <span class="cursiva">se suele pedir.</span></h2>
+
+      <p class="antetitulo">
+        More Than Just a Hat
+      </p>
+
+      <h2
+        id="ocasiones-titulo"
+        class="titular titular--2 ocasiones__titulo"
+      >
+        Custom hats for
+        <span class="cursiva">every occasion.</span>
+      </h2>
+
       <ul class="ocasiones__lista" role="list">
         {
           ocasiones.map((o) => (
-            <li class={`pegatina pegatina--viva ${o.clase}`} style={`--giro:${o.giro}deg`}>
+            <li
+              class={`pegatina pegatina--viva ${o.clase}`}
+              style={`--giro:${o.giro}deg`}
+            >
               {o.texto}
             </li>
           ))
         }
       </ul>
+
       <p class="lectura">
-        Cuéntanos cuántas botellas necesitas, para cuándo y qué quieres que ponga la etiqueta. Te decimos precio y plazo sin
-        compromiso.
+        Whether you are looking for a unique everyday accessory,
+        a memorable gift, custom headwear for your company, or
+        something different for your next event, No Brim Hat
+        brings your vision to life.
       </p>
+
+      <p class="lectura">
+        Tell us which hats you want customized, how many you need,
+        and when you need them. We will provide a personalized
+        quote with pricing in US dollars and an estimated
+        fulfillment timeframe.
+      </p>
+
     </div>
   </section>
 
-  <section class="seccion contenedor" aria-labelledby="pasos-titulo">
-    <p class="antetitulo">Así de sencillo</p>
-    <h2 id="pasos-titulo" class="titular titular--2 pasos__titulo">Cómo <span class="cursiva">funciona.</span></h2>
+  <!-- CUSTOM ORDER PROCESS -->
+
+  <section
+    class="seccion contenedor"
+    aria-labelledby="pasos-titulo"
+  >
+
+    <p class="antetitulo">
+      Simple. Personal. Handmade.
+    </p>
+
+    <h2
+      id="pasos-titulo"
+      class="titular titular--2 pasos__titulo"
+    >
+      How it
+      <span class="cursiva">works.</span>
+    </h2>
+
     <ol class="pasos" role="list">
       {
         pasos.map((p, i) => (
           <li class="paso revela">
-            <span class="paso__num">0{i + 1}</span>
-            <h3 class="paso__titulo">{p.titulo}</h3>
-            <p class="paso__texto">{p.texto}</p>
+
+            <span class="paso__num">
+              0{i + 1}
+            </span>
+
+            <h3 class="paso__titulo">
+              {p.titulo}
+            </h3>
+
+            <p class="paso__texto">
+              {p.texto}
+            </p>
+
           </li>
         ))
       }
     </ol>
+
   </section>
 
-  <section class="cierre oscuro seccion" aria-labelledby="cierre-titulo">
+  <!-- CUSTOM ORDER CALL TO ACTION -->
+
+  <section
+    class="cierre oscuro seccion"
+    aria-labelledby="cierre-titulo"
+  >
+
     <div class="contenedor cierre__rejilla">
+
       <div class="cierre__fotos">
-        <div class="cierre__foto arco--redondo"><Image src={brindis} alt="Dos personas brindando con vino" widths={[360, 540]} sizes="(max-width: 900px) 45vw, 280px" /></div>
-        <div class="cierre__foto arco--redondo"><Image src={cata} alt="Mujer catando una copa de vino generoso" widths={[360, 540]} sizes="(max-width: 900px) 45vw, 280px" /></div>
-      </div>
-      <div class="cierre__texto">
-        <p class="antetitulo">Sin compromiso</p>
-        <h2 id="cierre-titulo" class="titular titular--2">Cuéntanos <span class="cursiva">qué necesitas.</span></h2>
-        <p class="lectura">Te preparamos un presupuesto adaptado al número de botellas y al diseño que queráis.</p>
-        <div class="cierre__acciones">
-          <a class="boton boton--albero" href="/contacto">Escribir a la bodega <Icono nombre="flecha" /></a>
-          <a class="boton boton--contorno-claro" href="tel:+34957664237">957 66 42 37</a>
+
+        <div class="cierre__foto arco--redondo">
+          <Image
+            src={brindis}
+            alt="No Brim Hat lifestyle image"
+            widths={[360, 540]}
+            sizes="(max-width: 900px) 45vw, 280px"
+          />
         </div>
+
+        <div class="cierre__foto arco--redondo">
+          <Image
+            src={cata}
+            alt="No Brim Hat fashion inspiration"
+            widths={[360, 540]}
+            sizes="(max-width: 900px) 45vw, 280px"
+          />
+        </div>
+
       </div>
+
+      <div class="cierre__texto">
+
+        <p class="antetitulo">
+          Your Style. Your Rules.
+        </p>
+
+        <h2
+          id="cierre-titulo"
+          class="titular titular--2"
+        >
+          Let's create
+          <span class="cursiva">something different.</span>
+        </h2>
+
+        <p class="lectura">
+          Why wear what everyone else is wearing?
+          Create a custom brimless hat that reflects your
+          personality, your favorite team, your brand,
+          or your individual sense of style.
+        </p>
+
+        <p class="lectura">
+          Every No Brim Hat is individually customized by hand
+          with love by the Wizard of Hahz in Atlanta, Georgia.
+          No mass production. Just authentic headwear,
+          transformed into something uniquely yours.
+        </p>
+
+        <p class="lectura">
+          Request a free, no-obligation quote for individual
+          custom hats, group orders, corporate orders,
+          or special events.
+        </p>
+
+        <div class="cierre__acciones">
+
+          <a
+            class="boton boton--albero"
+            href="/contacto"
+          >
+            Request a Custom Quote
+            <Icono nombre="flecha" />
+          </a>
+
+          <a
+            class="boton boton--contorno-claro"
+            href="tel:+14048895545"
+          >
+            404-889-5545
+          </a>
+
+        </div>
+
+      </div>
+
     </div>
+
   </section>
+
 </Base>
 
 <style>
@@ -108,16 +277,22 @@ const pasos = [
 
   .ocasiones__lista .pegatina {
     border-color: var(--cal-2);
-    font-size: clamp(1.3rem, calc(2.4vw / var(--zoom)), 2.2rem);
+    font-size: clamp(
+      1.3rem,
+      calc(2.4vw / var(--zoom)),
+      2.2rem
+    );
     padding: 10px 26px;
   }
 
   .oc--am {
     background: var(--am);
   }
+
   .oc--ol {
     background: var(--ol);
   }
+
   .oc--cr {
     background: var(--cr);
     color: var(--hierro);
@@ -163,8 +338,16 @@ const pasos = [
 
   .cierre__rejilla {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(32px, calc(5vw / var(--zoom)), 72px);
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    gap: clamp(
+      32px,
+      calc(5vw / var(--zoom)),
+      72px
+    );
+
     align-items: center;
   }
 
