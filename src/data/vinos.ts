@@ -24,6 +24,10 @@ import vintageCutout from '../assets/botellas/recortes/mv-cosecha.png';
  * All displayed prices are in US dollars.
  */
 
+// ==========================================
+// STORE CONFIGURATION
+// ==========================================
+
 export const STORE_URL = 'https://nobrimhat.com';
 
 export const FREE_SHIPPING_THRESHOLD = 100;
@@ -31,6 +35,10 @@ export const FREE_SHIPPING_THRESHOLD = 100;
 // Compatibility exports for existing Astro components.
 export const TIENDA = STORE_URL;
 export const ENVIO_GRATIS_DESDE = FREE_SHIPPING_THRESHOLD;
+
+// ==========================================
+// PRODUCT TYPES
+// ==========================================
 
 export type ProductVariation = {
   id: number;
@@ -84,11 +92,18 @@ export type Product = {
 export type Variacion = ProductVariation;
 export type Vino = Product;
 
+// ==========================================
+// PRODUCT DEFAULTS
+// ==========================================
+
 const STANDARD_SHIPPING = 'Standard Shipping';
-const ATL_EXPERIENCE = 'Atlanta VIP Experience';
 
 const HANDCRAFTED =
   'Individually customized by hand in Atlanta by the Wizard of Hahz. Each hat is transformed into a signature brimless design. Please allow 2–4 weeks for preparation and fulfillment.';
+
+// ==========================================
+// PRODUCT CATALOG
+// ==========================================
 
 export const products: Product[] = [
 
@@ -109,11 +124,13 @@ export const products: Product[] = [
     estilo: 'Classic',
 
     imagen: bravesImage,
+
     gallery: [
       '/products/braves-brimless-1.jpg',
       '/products/braves-brimless-2.jpg',
       '/products/braves-brimless-3.jpg',
     ],
+
     recorte: bravesCutout,
 
     gancho:
@@ -139,49 +156,52 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 321,
-        cantidad: BOTELLA,
+
+        stripePriceId:
+          'price_1UhXR7EC5zyE604bvavXYQss',
+
+        cantidad: STANDARD_SHIPPING,
+
         etiqueta: 'Shipping',
-        formato: 'Limited edition',
+
+        formato: 'Limited Edition',
+
         precio: 88,
       },
     ],
   },
 
   // ==========================================
-  // VINTAGE BRIMLESS
+  // VINTAGE ATLANTA
   // ==========================================
 
   {
     slug: 'pedro-ximenez-cosecha',
     id: 180,
-    nombre: 'Pedro Ximénez Marqués de la Vega · Vintage',
-    corto: 'Freaknik ATL Era',
-    gama: 'Marqués de la Vega',
-    estilo: 'Natural Sweet Wine',
-    imagen: cosecha,
-    recorte: cosechaRecorte,
 
     stripeProductId: 'prod_VizU81oKpsYh1F',
 
     nombre: 'Vintage Atlanta',
-    corto: 'Vintage',
+    corto: 'Freaknik ATL Era',
 
     gama: 'Marqués de la Vega',
     estilo: 'Limited Edition',
 
     imagen: vintageImage,
+
     gallery: [
       '/products/vintage-atl-braves-brimless.jpg',
       '/products/vintage-atl-braves-brimless.WEBP',
       '/products/vintage-atl-braves-brimless-1.WEBP',
     ],
+
     recorte: vintageCutout,
 
     gancho:
       'Vintage energy. Modern streetwear. Zero brim.',
 
     resumen:
-      'A vintage Atlanta Braves inspired brimless hat for people who appreciate original logo. Individually customized into a distinctive silhouette that stands apart from traditional baseball caps.',
+      'A vintage Atlanta Braves inspired brimless hat for people who appreciate original logos and classic Atlanta culture. Individually customized into a distinctive silhouette that stands apart from traditional baseball caps.',
 
     cata: {
       color:
@@ -199,9 +219,16 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 325,
-        cantidad: BOTELLA,
-        etiqueta: 'Single Bottle',
-        formato: 'Limited edition',
+
+        stripePriceId:
+          'price_1UhXVbEC5zyE604bW3gVn8J2',
+
+        cantidad: STANDARD_SHIPPING,
+
+        etiqueta: 'Handmade',
+
+        formato: 'Limited Edition',
+
         precio: 88,
       },
     ],
@@ -224,11 +251,13 @@ export const products: Product[] = [
     estilo: 'Limited Edition',
 
     imagen: yankeeImage,
+
     gallery: [
       '/products/yankee-no-brim-1.jpg',
       '/products/yankee-no-brim-2.jpg',
       '/products/yankee-no-brim-3.jpg',
     ],
+
     monograma: 'nyc',
 
     gancho:
@@ -254,9 +283,11 @@ export const products: Product[] = [
       {
         id: 345,
 
-        stripePriceId: 'price_1UhXXnEC5zyE604bAJq5DGvD',
+        stripePriceId:
+          'price_1UhXXnEC5zyE604bAJq5DGvD',
 
         cantidad: STANDARD_SHIPPING,
+
         etiqueta: 'Handmade',
 
         formato: 'Yankee No Brim Hat',
@@ -267,23 +298,29 @@ export const products: Product[] = [
   },
 
   // ==========================================
-  // ATL BRIMLESS
+  // ATL VINE
   // ==========================================
 
   {
     slug: 'palo-cortado-5-essences',
     id: 191,
-    nombre: 'Palo Cortado 5 Essences',
+
+    stripeProductId: 'prod_VizYMwnyeeHkQL',
+
+    nombre: 'ATL Vine',
     corto: 'ATL Vine',
+
     gama: '5 Essences',
     estilo: 'Limited Edition',
 
     imagen: atlImage,
+
     gallery: [
       '/products/atl-vine.jpg',
       '/products/atl-vine-1.WEBP',
       '/products/atl-vine-2.WEBP',
     ],
+
     monograma: 'atl',
 
     gancho:
@@ -308,9 +345,16 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 340,
-        cantidad: BOTELLA,
+
+        stripePriceId:
+          'price_1UhXZrEC5zyE604bShXc8NjQ',
+
+        cantidad: STANDARD_SHIPPING,
+
         etiqueta: 'NBH',
+
         formato: 'Limited Edition',
+
         precio: 88,
       },
     ],
@@ -333,10 +377,12 @@ export const products: Product[] = [
     estilo: 'Limited Edition',
 
     imagen: outkastImage,
+
     gallery: [
       '/products/outkast-georgia.jpg',
       '/products/outkast-georgia-1.jpg',
     ],
+
     monograma: 'outkast',
 
     gancho:
@@ -361,9 +407,16 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 335,
-        cantidad: BOTELLA,
+
+        stripePriceId:
+          'price_1UhXciEC5zyE604b12ffiFGE',
+
+        cantidad: STANDARD_SHIPPING,
+
         etiqueta: 'NBH',
+
         formato: "Won't last long",
+
         precio: 88,
       },
     ],
@@ -376,16 +429,22 @@ export const products: Product[] = [
   {
     slug: 'cream-5-essences',
     id: 192,
-    nombre: 'Cream 5 Essences',
+
+    stripeProductId: 'prod_VizdlWKrigGJiW',
+
+    nombre: 'Camo Be Happy',
     corto: 'Happy Camo',
+
     gama: '5 Essences',
     estilo: 'Trending on TikTok',
 
     imagen: happyImage,
+
     gallery: [
       '/products/happy-1.jpg',
       '/products/happy-2.jpg',
     ],
+
     monograma: 'happy',
 
     gancho:
@@ -410,9 +469,16 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 337,
-        cantidad: BOTELLA,
+
+        stripePriceId:
+          'price_1UhXeDEC5zyE604blkRHy7zj',
+
+        cantidad: STANDARD_SHIPPING,
+
         etiqueta: 'NBH',
+
         formato: 'Sold Out',
+
         precio: 88,
       },
     ],
@@ -435,11 +501,13 @@ export const products: Product[] = [
     estilo: 'Limited Edition',
 
     imagen: phillyImage,
+
     gallery: [
       '/products/philly-eagles-brimless-1.jpg',
       '/products/philly-eagles-brimless-2.jpg',
       '/products/philly-eagles-brimless-3.jpg',
     ],
+
     monograma: 'philly',
 
     gancho:
@@ -465,9 +533,11 @@ export const products: Product[] = [
       {
         id: 343,
 
-        stripePriceId: 'price_1UhXfIEC5zyE604bb0D9avhx',
+        stripePriceId:
+          'price_1UhXfIEC5zyE604bb0D9avhx',
 
         cantidad: STANDARD_SHIPPING,
+
         etiqueta: 'Handmade',
 
         formato: 'Philadelphia Eagles Brimless Hat',
@@ -483,17 +553,23 @@ export const products: Product[] = [
 // ==========================================
 
 export const collection = {
+
   slug: 'pack-5-essences',
+
   id: 328,
 
-  stripeProductId: 'prod_VizgkvVVKOGsrV',
-  stripePriceId: 'price_1UhXgnEC5zyE604bSA8zCKOc',
+  stripeProductId:
+    'prod_VizgkvVVKOGsrV',
+
+  stripePriceId:
+    'price_1UhXgnEC5zyE604bSA8zCKOc',
 
   nombre: '4 Pack Collection',
 
   gama: '5 Essences' as const,
 
   imagen: collectionImage,
+
   gallery: [
     '/products/collection-1.jpg',
   ],
@@ -508,10 +584,11 @@ export const collection = {
 
   incluye: [
     'Yankee No Brim',
-    'ATL Brimless',
+    'ATL Vine',
     'Outkast Georgia',
     'Camo Be Happy',
   ],
+
 };
 
 // ==========================================
@@ -527,23 +604,31 @@ export const premiumCollection = products.filter(
 );
 
 // ==========================================
-// PRODUCT LOOKUP
+// PRODUCT LOOKUP BY SLUG
 // ==========================================
 
 export function getProductBySlug(
   slug: string
 ): Product | undefined {
+
   return products.find(
     (product) => product.slug === slug
   );
+
 }
+
+// ==========================================
+// PRODUCT LOOKUP BY ID
+// ==========================================
 
 export function getProductById(
   id: number
 ): Product | undefined {
+
   return products.find(
     (product) => product.id === id
   );
+
 }
 
 // ==========================================
@@ -554,11 +639,18 @@ export function getStripePriceId(
   itemId: number
 ): string | undefined {
 
+  // Check whether the customer selected
+  // the four-hat collection.
+
   if (itemId === collection.id) {
     return collection.stripePriceId;
   }
 
+  // Find the Stripe Price ID associated
+  // with the selected internal product SKU.
+
   for (const product of products) {
+
     const variation = product.variaciones.find(
       (item) => item.id === itemId
     );
@@ -566,18 +658,57 @@ export function getStripePriceId(
     if (variation) {
       return variation.stripePriceId;
     }
+
   }
 
   return undefined;
+
 }
 
 // ==========================================
 // USD PRICE FORMATTING
 // ==========================================
 
-export function formatUSD(amount: number): string {
+export function formatUSD(
+  amount: number
+): string {
+
   return amount.toLocaleString('en-US', {
     style: 'currency',
     currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
+
 }
+
+// ==========================================
+// LEGACY COMPATIBILITY EXPORTS
+//
+// IMPORTANT:
+// DO NOT DELETE THESE EXPORTS.
+//
+// Existing Astro pages, components,
+// shopping cart, catalog, and checkout
+// functionality depend on these names.
+// ==========================================
+
+// Original product catalog export.
+export const vinos = products;
+
+// Original collection export.
+// Required by personalizados.astro and other pages.
+export const pack = collection;
+
+// Original signature collection export.
+export const cincoEssences = signatureCollection;
+
+// Original premium collection export.
+export const marquesDeLaVega = premiumCollection;
+
+// Original product lookup function.
+export const porSlug = getProductBySlug;
+
+// Original currency formatter.
+// Now displays US dollars instead of euros.
+export const euros = formatUSD;
