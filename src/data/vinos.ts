@@ -139,21 +139,9 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 321,
-<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'Shipping',
         formato: 'Limited edition',
-=======
-
-        stripePriceId: 'price_1UhXR7EC5zyE604bvavXYQss',
-
-        cantidad: STANDARD_SHIPPING,
-        etiqueta: 'Standard Shipping',
-
-        formato:
-          'Custom Brimless Braves Hat · Handmade in Atlanta',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
@@ -166,15 +154,12 @@ export const products: Product[] = [
   {
     slug: 'pedro-ximenez-cosecha',
     id: 180,
-<<<<<<< HEAD
     nombre: 'Pedro Ximénez Marqués de la Vega · Vintage',
     corto: 'Freaknik ATL Era',
     gama: 'Marqués de la Vega',
     estilo: 'Natural Sweet Wine',
     imagen: cosecha,
     recorte: cosechaRecorte,
-=======
->>>>>>> ab84b5d (Fix product catalog string syntax)
 
     stripeProductId: 'prod_VizU81oKpsYh1F',
 
@@ -214,21 +199,9 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 325,
-<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'Single Bottle',
         formato: 'Limited edition',
-=======
-
-        stripePriceId: 'price_1UhXVbEC5zyE604bW3gVn8J2',
-
-        cantidad: STANDARD_SHIPPING,
-        etiqueta: 'Handmade',
-
-        formato:
-          'Vintage Brimless Hat',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
@@ -300,17 +273,8 @@ export const products: Product[] = [
   {
     slug: 'palo-cortado-5-essences',
     id: 191,
-<<<<<<< HEAD
     nombre: 'Palo Cortado 5 Essences',
     corto: 'ATL Vine',
-=======
-
-    stripeProductId: 'prod_VizYMwnyeeHkQL',
-
-    nombre: 'ATL Vine',
-    corto: 'ATL Vine',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
     gama: '5 Essences',
     estilo: 'Limited Edition',
 
@@ -344,20 +308,9 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 340,
-<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'NBH',
         formato: 'Limited Edition',
-=======
-
-        stripePriceId: 'price_1UhXZrEC5zyE604bShXc8NjQ',
-
-        cantidad: STANDARD_SHIPPING,
-        etiqueta: 'Handmade',
-
-        formato: 'ATL Brimless Hat',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
@@ -408,20 +361,9 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 335,
-<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'NBH',
         formato: 'Won't last long',
-=======
-
-        stripePriceId: 'price_1UhXciEC5zyE604b12ffiFGE',
-
-        cantidad: STANDARD_SHIPPING,
-        etiqueta: 'Handmade',
-
-        formato: 'Outkast Georgia Brimless Hat',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
@@ -434,17 +376,8 @@ export const products: Product[] = [
   {
     slug: 'cream-5-essences',
     id: 192,
-<<<<<<< HEAD
     nombre: 'Cream 5 Essences',
     corto: 'Happy Camo',
-=======
-
-    stripeProductId: 'prod_VizdlWKrigGJiW',
-
-    nombre: 'Camo Be Happy',
-    corto: 'Be Happy',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
     gama: '5 Essences',
     estilo: 'Trending on TikTok',
 
@@ -477,20 +410,9 @@ export const products: Product[] = [
     variaciones: [
       {
         id: 337,
-<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'NBH',
         formato: 'Sold Out',
-=======
-
-        stripePriceId: 'price_1UhXeDEC5zyE604blkRHy7zj',
-
-        cantidad: STANDARD_SHIPPING,
-        etiqueta: 'Handmade',
-
-        formato: 'Camo Be Happy Brimless Hat',
-
->>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
