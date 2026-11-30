@@ -1,70 +1,72 @@
 import type { ImageMetadata } from 'astro';
 
-import oloroso from '../assets/botellas/5e-oloroso.jpg';
-import cream from '../assets/botellas/5e-cream.jpg';
-import paloCortado from '../assets/botellas/5e-palo-cortado.jpg';
-import pedroXimenez from '../assets/botellas/5e-pedro-ximenez.jpg';
-import amontillado from '../assets/botellas/5e-amontillado.jpg';
-import packImg from '../assets/botellas/pack-px.jpg';
-import soleraFundador from '../assets/botellas/mv-solera-fundador.jpg';
-import cosecha from '../assets/botellas/mv-cosecha.jpg';
-import soleraFundadorRecorte from '../assets/botellas/recortes/mv-solera-fundador.png';
-import cosechaRecorte from '../assets/botellas/recortes/mv-cosecha.png';
+// Product images — existing asset paths preserved.
+import outkastImage from '../assets/botellas/5e-oloroso.jpg';
+import happyImage from '../assets/botellas/5e-cream.jpg';
+import atlImage from '../assets/botellas/5e-palo-cortado.jpg';
+import phillyImage from '../assets/botellas/5e-pedro-ximenez.jpg';
+import yankeeImage from '../assets/botellas/5e-amontillado.jpg';
+import collectionImage from '../assets/botellas/pack-px.jpg';
+import bravesImage from '../assets/botellas/mv-solera-fundador.jpg';
+import vintageImage from '../assets/botellas/mv-cosecha.jpg';
+import bravesCutout from '../assets/botellas/recortes/mv-solera-fundador.png';
+import vintageCutout from '../assets/botellas/recortes/mv-cosecha.png';
 
 /**
- * Product data originally extracted from the WooCommerce
- * store at nobrimhat.com in August 2026.
+ * NO BRIM HAT — Product Catalog
  *
- * Variation IDs are used as store SKUs and correspond
- * to records in the products database table.
+ * Custom brimless hats individually handcrafted
+ * in Atlanta by the Wizard of Hahz.
  *
- * Administrators can update pricing and inventory.
- * Prices defined here are initial default values.
+ * Stripe handles payment processing.
+ * Numeric IDs are retained as internal cart identifiers.
+ * Stripe Price IDs identify purchasable product options.
+ * All displayed prices are in US dollars.
  */
 
-/** Legacy website used for existing legal documents. */
-export const TIENDA = 'https://nobrimhat.com';
+export const STORE_URL = 'https://nobrimhat.com';
 
-export const ENVIO_GRATIS_DESDE = 100;
+export const FREE_SHIPPING_THRESHOLD = 100;
 
-export type Variacion = {
-  /** WooCommerce variation ID */
+// Compatibility exports for existing Astro components.
+export const TIENDA = STORE_URL;
+export const ENVIO_GRATIS_DESDE = FREE_SHIPPING_THRESHOLD;
+
+export type ProductVariation = {
   id: number;
-
-  /** Exact quantity attribute expected by WooCommerce */
+  stripePriceId: string;
   cantidad: string;
-
   etiqueta: string;
   formato: string;
   precio: number;
 };
 
-export type Vino = {
+export type Product = {
   slug: string;
-
-  /** WooCommerce product ID */
   id: number;
-
+  stripeProductId: string;
   nombre: string;
-
-  /** Short name for product grids and navigation */
   corto: string;
 
   gama: '5 Essences' | 'Marqués de la Vega';
 
-  estilo: 'Dry Wine' | 'Sweet Wine' | 'Natural Sweet Wine';
+  estilo:
+    | 'Limited Edition'
+    | 'Trending on TikTok'
+    | 'Classic';
 
   imagen: ImageMetadata;
-
-  /** Product image with transparent background */
+  gallery: string[];
   recorte?: ImageMetadata;
 
-  /** Product monogram and associated color */
-  monograma?: 'nyc' | 'atl' | 'outkast' | 'happy' | 'philly';
+  monograma?:
+    | 'nyc'
+    | 'atl'
+    | 'outkast'
+    | 'happy'
+    | 'philly';
 
-  /** Short promotional tagline */
   gancho: string;
-
   resumen: string;
 
   cata: {
@@ -75,28 +77,50 @@ export type Vino = {
 
   crianza: string;
 
-  variaciones: Variacion[];
+  variaciones: ProductVariation[];
 };
 
-// Preserve original WooCommerce attribute values.
-const CAJA_6 = 'Caja 6 Botellas';
-const BOTELLA = 'Una botella';
+// Compatibility types for existing components.
+export type Variacion = ProductVariation;
+export type Vino = Product;
 
-export const vinos: Vino[] = [
+const STANDARD_SHIPPING = 'Standard Shipping';
+const ATL_EXPERIENCE = 'Atlanta VIP Experience';
+
+const HANDCRAFTED =
+  'Individually customized by hand in Atlanta by the Wizard of Hahz. Each hat is transformed into a signature brimless design. Please allow 2–4 weeks for preparation and fulfillment.';
+
+export const products: Product[] = [
+
+  // ==========================================
+  // O.G BRIMLESS BRAVES
+  // ==========================================
+
   {
     slug: 'og-brimless-braves',
     id: 188,
+
+    stripeProductId: 'prod_VizPU6SEIXBo76',
+
     nombre: 'O.G Brimless Braves',
     corto: 'O.G Brimless Braves',
-    gama: 'Marqués de la Vega',
-    estilo: 'Natural Sweet Wine',
-    imagen: soleraFundador,
-    recorte: soleraFundadorRecorte,
 
-    gancho: 'Big ATL energy. All drip. Zero brim.',
+    gama: 'Marqués de la Vega',
+    estilo: 'Classic',
+
+    imagen: bravesImage,
+    gallery: [
+      '/products/braves-brimless-1.jpg',
+      '/products/braves-brimless-2.jpg',
+      '/products/braves-brimless-3.jpg',
+    ],
+    recorte: bravesCutout,
+
+    gancho:
+      'Big ATL energy. All drip. Zero brim.',
 
     resumen:
-      'Classic Atlanta Braves baseball culture meets the brimless wave. Featuring premium canvas construction, vintage pinstripe detailing, bold embroidered Braves graphics, and a structured brimless crown. Custom handmade in ATL by the Wizard of Hahz. No brim. No cap.',
+      'Classic Atlanta Braves baseball culture meets the brimless wave. Featuring premium canvas construction, vintage pinstripe detailing, bold embroidered Braves graphics, and a structured brimless crown. Custom handmade in Atlanta by the Wizard of Hahz. No brim. No cap.',
 
     cata: {
       color:
@@ -110,324 +134,527 @@ export const vinos: Vino[] = [
     },
 
     crianza:
-      'Individually customized by hand in ATL by the Wizard of Hahz. Original Pro Standard MLB Atlanta Braves Canvas Pinstripe Hat, transformed into a custom brimless design. Original style: LAB7316804-EMN.',
+      `${HANDCRAFTED} Original Pro Standard MLB Atlanta Braves Canvas Pinstripe Hat. Original style: LAB7316804-EMN.`,
 
     variaciones: [
       {
         id: 321,
+<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'Shipping',
         formato: 'Limited edition',
+=======
+
+        stripePriceId: 'price_1UhXR7EC5zyE604bvavXYQss',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Standard Shipping',
+
+        formato:
+          'Custom Brimless Braves Hat · Handmade in Atlanta',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
   },
 
+  // ==========================================
+  // VINTAGE BRIMLESS
+  // ==========================================
+
   {
     slug: 'pedro-ximenez-cosecha',
     id: 180,
+<<<<<<< HEAD
     nombre: 'Pedro Ximénez Marqués de la Vega · Vintage',
     corto: 'Freaknik ATL Era',
     gama: 'Marqués de la Vega',
     estilo: 'Natural Sweet Wine',
     imagen: cosecha,
     recorte: cosechaRecorte,
+=======
+>>>>>>> ab84b5d (Fix product catalog string syntax)
 
-    gancho: 'This year’s Pedro Ximénez. Unaged and straight from the drying beds.',
+    stripeProductId: 'prod_VizU81oKpsYh1F',
+
+    nombre: 'Vintage Atlanta',
+    corto: 'Vintage',
+
+    gama: 'Marqués de la Vega',
+    estilo: 'Limited Edition',
+
+    imagen: vintageImage,
+    gallery: [
+      '/products/vintage-atl-braves-brimless.jpg',
+      '/products/vintage-atl-braves-brimless.WEBP',
+      '/products/vintage-atl-braves-brimless-1.WEBP',
+    ],
+    recorte: vintageCutout,
+
+    gancho:
+      'Vintage energy. Modern streetwear. Zero brim.',
 
     resumen:
-      'Selected 100% Pedro Ximénez grapes are sun-dried for 8 to 16 days and crushed once they reach their optimal condition. After extraction, the grape must is fortified to 15% alcohol, stabilized, and stored in stainless steel tanks, where it develops its distinctive characteristics.',
+      'A vintage Atlanta Braves inspired brimless hat for people who appreciate original logo. Individually customized into a distinctive silhouette that stands apart from traditional baseball caps.',
 
     cata: {
       color:
-        'Clear and bright, with an amber color and a dense appearance.',
+        'Vintage-inspired colorway as pictured.',
 
       aroma:
-        'Distinctive aromatic notes of sun-dried Pedro Ximénez grapes.',
+        'Custom brimless construction with the original hat graphics preserved.',
 
       boca:
-        'Sweet, smooth, and velvety on the palate.',
+        'A distinctive streetwear silhouette designed for everyday styling.',
     },
 
-    crianza:
-      'Ripe white Pedro Ximénez grapes are sun-dried until their sugar concentration reaches approximately 25–26 degrees Baumé. Stabilized in stainless steel tanks.',
+    crianza: HANDCRAFTED,
 
     variaciones: [
       {
         id: 325,
+<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'Single Bottle',
         formato: 'Limited edition',
+=======
+
+        stripePriceId: 'price_1UhXVbEC5zyE604bW3gVn8J2',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Handmade',
+
+        formato:
+          'Vintage Brimless Hat',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
   },
+
+  // ==========================================
+  // YANKEE NO BRIM
+  // ==========================================
 
   {
     slug: 'amontillado-5-essences',
     id: 189,
-    nombre: 'Amontillado 5 Essences',
+
+    stripeProductId: 'prod_VizWdumKYpdAfd',
+
+    nombre: 'Yankee No Brim',
     corto: 'Yankee No Brim',
+
     gama: '5 Essences',
-    estilo: 'Dry Wine',
-    imagen: amontillado,
+    estilo: 'Limited Edition',
+
+    imagen: yankeeImage,
+    gallery: [
+      '/products/yankee-no-brim-1.jpg',
+      '/products/yankee-no-brim-2.jpg',
+      '/products/yankee-no-brim-3.jpg',
+    ],
     monograma: 'nyc',
 
     gancho:
-      'WHOA! Yankee wit no brim. Big Apple energy. No Brim. No cap.',
+      'WHOA! Yankee wit no brim. Big Apple energy. No brim. No cap.',
 
     resumen:
-      'Aged in American oak barrels using the traditional criaderas and soleras system. This wine begins as a Fino and undergoes at least five years of biological aging beneath a veil of flor yeast. Once the flor disappears, oxidative aging continues for at least another three years.',
+      'Inspired by the viral Yankee No Brim phenomenon, this custom hat combines New York baseball culture with modern streetwear. The original brim is removed by hand to create a bold, conversation-starting silhouette.',
 
     cata: {
       color:
-        'Amber to antique gold.',
+        'New York Yankees colorway as pictured.',
 
       aroma:
-        'Complex aromas reminiscent of nuts, especially hazelnuts, with woody notes and a sharp fragrance.',
+        'Original Yankees graphics with a custom brimless finish.',
 
       boca:
-        'Dry with a subtle hint of sweetness, elegant, saline, and persistent on the palate.',
+        'A statement piece for streetwear enthusiasts and fans of the viral No Brim movement.',
     },
 
-    crianza:
-      'At least five years of biological aging beneath flor yeast, followed by a minimum of three years of oxidative aging.',
+    crianza: HANDCRAFTED,
 
     variaciones: [
       {
         id: 345,
-        cantidad: BOTELLA,
-        etiqueta: 'NBH',
-        formato: 'Hand Made',
+
+        stripePriceId: 'price_1UhXXnEC5zyE604bAJq5DGvD',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Handmade',
+
+        formato: 'Yankee No Brim Hat',
+
         precio: 88,
       },
     ],
   },
+
+  // ==========================================
+  // ATL BRIMLESS
+  // ==========================================
 
   {
     slug: 'palo-cortado-5-essences',
     id: 191,
+<<<<<<< HEAD
     nombre: 'Palo Cortado 5 Essences',
     corto: 'ATL Vine',
+=======
+
+    stripeProductId: 'prod_VizYMwnyeeHkQL',
+
+    nombre: 'ATL Vine',
+    corto: 'ATL Vine',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
     gama: '5 Essences',
-    estilo: 'Dry Wine',
-    imagen: paloCortado,
+    estilo: 'Limited Edition',
+
+    imagen: atlImage,
+    gallery: [
+      '/products/atl-vine.jpg',
+      '/products/atl-vine-1.WEBP',
+      '/products/atl-vine-2.WEBP',
+    ],
     monograma: 'atl',
 
     gancho:
-      'Born as a Fino, transformed into something exceptionally rare.',
+      'Straight out of Atlanta. All culture. No brim.',
 
     resumen:
-      'Originally intended to mature as a Fino, the wine transitions directly into oxidative aging when the flor yeast fails to develop properly. The result is an exceptionally distinctive wine and one of the treasures of our fortified wine collection.',
+      'Celebrate Atlanta streetwear culture with a custom brimless hat handcrafted in the city. A distinctive design that combines local pride with the signature No Brim Hat silhouette.',
 
     cata: {
       color:
-        'Amber to mahogany.',
+        'Atlanta-inspired colorway as pictured.',
 
       aroma:
-        'Distinctive aromas with notes reminiscent of Amontillado.',
+        'Original hat graphics preserved with a handcrafted brimless finish.',
 
       boca:
-        'Characteristics similar to Oloroso on the palate.',
+        'Bold Atlanta streetwear styling designed to stand out.',
     },
 
-    crianza:
-      'Traditional criaderas and soleras aging in American oak barrels through oxidative maturation.',
+    crianza: HANDCRAFTED,
 
     variaciones: [
       {
         id: 340,
+<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'NBH',
         formato: 'Limited Edition',
+=======
+
+        stripePriceId: 'price_1UhXZrEC5zyE604bShXc8NjQ',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Handmade',
+
+        formato: 'ATL Brimless Hat',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
   },
+
+  // ==========================================
+  // OUTKAST GEORGIA
+  // ==========================================
 
   {
     slug: 'oloroso-5-essences',
     id: 193,
-    nombre: 'Oloroso 5 Essences',
+
+    stripeProductId: 'prod_VizbhCGB2md1Z6',
+
+    nombre: 'Outkast Georgia',
     corto: 'Outkast Georgia',
+
     gama: '5 Essences',
-    estilo: 'Dry Wine',
-    imagen: oloroso,
+    estilo: 'Limited Edition',
+
+    imagen: outkastImage,
+    gallery: [
+      '/products/outkast-georgia.jpg',
+      '/products/outkast-georgia-1.jpg',
+    ],
     monograma: 'outkast',
 
     gancho:
-      'Limited edition Outkast Nike Georgia brimless hat.',
+      'The South got something to say. No brim.',
 
     resumen:
-      'Made from an unaged white wine matured using the traditional criaderas and soleras system in American oak barrels. The solera is more than 12 years old.',
+      'A limited edition custom brimless hat inspired by Outkast, Georgia culture, Southern hip-hop and Atlanta streetwear. A statement piece celebrating individuality and the creative energy of the South.',
 
     cata: {
       color:
-        'Clear and bright, with a rich mahogany color.',
+        'Georgia-inspired colorway as pictured.',
 
       aroma:
-        'Highly aromatic and intense, with complex notes of oak and nuts developed through extended aging.',
+        'Original Nike Georgia hat transformed into a custom brimless silhouette.',
 
       boca:
-        'Well-structured, warm without being overpowering, flavorful, and powerful.',
+        'Southern-inspired streetwear with a distinctive handcrafted finish.',
     },
 
-    crianza:
-      'Traditional criaderas and soleras aging in American oak barrels. Solera aged for over 12 years.',
+    crianza: HANDCRAFTED,
 
     variaciones: [
       {
         id: 335,
+<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'NBH',
         formato: 'Won't last long',
+=======
+
+        stripePriceId: 'price_1UhXciEC5zyE604b12ffiFGE',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Handmade',
+
+        formato: 'Outkast Georgia Brimless Hat',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
   },
+
+  // ==========================================
+  // CAMO BE HAPPY
+  // ==========================================
 
   {
     slug: 'cream-5-essences',
     id: 192,
+<<<<<<< HEAD
     nombre: 'Cream 5 Essences',
     corto: 'Happy Camo',
+=======
+
+    stripeProductId: 'prod_VizdlWKrigGJiW',
+
+    nombre: 'Camo Be Happy',
+    corto: 'Be Happy',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
     gama: '5 Essences',
-    estilo: 'Sweet Wine',
-    imagen: cream,
+    estilo: 'Trending on TikTok',
+
+    imagen: happyImage,
+    gallery: [
+      '/products/happy-1.jpg',
+      '/products/happy-2.jpg',
+    ],
     monograma: 'happy',
 
     gancho:
-      'Camo Be Happy brimless hat.',
+      'Sold Out',
 
     resumen:
-      'Cream is a sweet fortified wine created by blending oxidatively aged fortified wines, primarily Oloroso, with a significant proportion of natural sweet wine. The combination of our Oloroso and Pedro Ximénez creates its distinctive sensory characteristics.',
+      'A camouflage brimless hat featuring a playful smiley face design. Combining positive energy with modern streetwear, this handcrafted hat is made for people who enjoy standing out and spreading good vibes.',
 
     cata: {
       color:
-        'Mahogany with golden amber highlights. Clear and bright.',
+        'Camouflage pattern with a signature smiley face graphic.',
 
       aroma:
-        'Deep, sharp aromas characteristic of oxidative aging, with elegant, silky notes of nuts.',
+        'Original camouflage hat with a custom handcrafted brimless finish.',
 
       boca:
-        'Sweet with a slightly bitter finish.',
+        'Playful streetwear styling with a bold, recognizable look.',
     },
 
-    crianza:
-      'A blend of oxidatively aged Oloroso and natural sweet Pedro Ximénez wine.',
+    crianza: HANDCRAFTED,
 
     variaciones: [
       {
         id: 337,
+<<<<<<< HEAD
         cantidad: BOTELLA,
         etiqueta: 'NBH',
         formato: 'Sold Out',
+=======
+
+        stripePriceId: 'price_1UhXeDEC5zyE604blkRHy7zj',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Handmade',
+
+        formato: 'Camo Be Happy Brimless Hat',
+
+>>>>>>> ab84b5d (Fix product catalog string syntax)
         precio: 88,
       },
     ],
   },
 
+  // ==========================================
+  // EAGLES JAWN
+  // ==========================================
+
   {
     slug: 'pedro-ximenez-5-essences',
     id: 190,
-    nombre: 'Pedro Ximénez 5 Essences',
-    corto: 'Eagles Brimless Jawn',
+
+    stripeProductId: 'prod_Vizei2XLrRHssa',
+
+    nombre: 'Eagles Jawn',
+    corto: 'Eagles Jawn',
+
     gama: '5 Essences',
-    estilo: 'Natural Sweet Wine',
-    imagen: pedroXimenez,
+    estilo: 'Limited Edition',
+
+    imagen: phillyImage,
+    gallery: [
+      '/products/philly-eagles-brimless-1.jpg',
+      '/products/philly-eagles-brimless-2.jpg',
+      '/products/philly-eagles-brimless-3.jpg',
+    ],
     monograma: 'philly',
 
     gancho:
-      'Camo Philladelphia Eagles brimless hat.',
+      'Philly energy. Fly Eagles Fly. No brim.',
 
     resumen:
-      'Selected 100% Pedro Ximénez grapes are sun-dried for 8 to 16 days and crushed once they reach their optimal condition. This special selection is rested in old Oloroso barrels, providing distinctive aromas that enhance and complement the character of the Pedro Ximénez.',
+      'A custom camouflage Philadelphia Eagles brimless hat that combines football culture with modern streetwear. Individually transformed by hand into a distinctive No Brim Hat design for fans who want something different.',
 
     cata: {
       color:
-        'Intense dark mahogany.',
+        'Camouflage with Philadelphia Eagles graphics.',
 
       aroma:
-        'Distinctive aromas of richly sun-dried grapes.',
+        'Original Philadelphia Eagles hat with a handcrafted brimless finish.',
 
       boca:
-        'Sweet without being overpowering. Dense, balanced, and smooth, with pronounced raisin flavors.',
+        'Bold Philadelphia-inspired styling with a distinctive streetwear silhouette.',
     },
 
-    crianza:
-      'Traditional criaderas and soleras aging in American oak barrels, with selected wine rested in old Oloroso barrels.',
+    crianza: HANDCRAFTED,
 
     variaciones: [
       {
         id: 343,
-        cantidad: BOTELLA,
-        etiqueta: 'Single Bottle',
-        formato: '50 cl Bottle',
-        precio: 12.1,
-      },
-      {
-        id: 344,
-        cantidad: CAJA_6,
-        etiqueta: 'Case of 6',
-        formato: '6 Bottles · 50 cl Each',
-        precio: 72.6,
+
+        stripePriceId: 'price_1UhXfIEC5zyE604bb0D9avhx',
+
+        cantidad: STANDARD_SHIPPING,
+        etiqueta: 'Handmade',
+
+        formato: 'Philadelphia Eagles Brimless Hat',
+
+        precio: 88,
       },
     ],
   },
 ];
 
-/**
- * The bundle is a standalone product.
- * It has no variations and is purchased as a complete set.
- */
+// ==========================================
+// FOUR HAT COLLECTION
+// ==========================================
 
-export const pack = {
+export const collection = {
   slug: 'pack-5-essences',
   id: 328,
+
+  stripeProductId: 'prod_VizgkvVVKOGsrV',
+  stripePriceId: 'price_1UhXgnEC5zyE604bSA8zCKOc',
+
   nombre: '4 Pack Collection',
+
   gama: '5 Essences' as const,
-  imagen: packImg,
-  precio: 63,
+
+  imagen: collectionImage,
+  gallery: [
+    '/products/collection-1.jpg',
+  ],
+
+  precio: 333,
 
   gancho:
-    'Four signature No Brim Hats together in one Xmas gift box.',
+    'Four signature No Brim Hats in one exclusive gift box.',
 
   resumen:
-    'An essential addition to your wine collection. The complete 5 Essences series is presented in a horizontal gift box that displays all five bottles when opened. Discover the variety of fortified wines from the Montilla-Moriles Protected Designation of Origin.',
+    'Upgrade your streetwear collection with four signature No Brim Hats. Each hat is individually handcrafted in Atlanta by the Wizard of Hahz. The perfect gift for anyone who appreciates original streetwear and distinctive accessories.',
 
   incluye: [
-    'Oloroso',
-    'Cream',
-    'Palo Cortado',
-    'Pedro Ximénez',
-    'Amontillado',
+    'Yankee No Brim',
+    'ATL Brimless',
+    'Outkast Georgia',
+    'Camo Be Happy',
   ],
 };
 
-/** Filter products by collection. */
+// ==========================================
+// PRODUCT COLLECTIONS
+// ==========================================
 
-export const cincoEssences = vinos.filter(
-  (v) => v.gama === '5 Essences'
+export const signatureCollection = products.filter(
+  (product) => product.gama === '5 Essences'
 );
 
-export const marquesDeLaVega = vinos.filter(
-  (v) => v.gama === 'Marqués de la Vega'
+export const premiumCollection = products.filter(
+  (product) => product.gama === 'Marqués de la Vega'
 );
 
-/** Find a product by its URL slug. */
+// ==========================================
+// PRODUCT LOOKUP
+// ==========================================
 
-export function porSlug(slug: string): Vino | undefined {
-  return vinos.find((v) => v.slug === slug);
+export function getProductBySlug(
+  slug: string
+): Product | undefined {
+  return products.find(
+    (product) => product.slug === slug
+  );
 }
 
-/**
- * Format prices in US dollars.
- * The original function name is preserved
- * for compatibility with existing imports.
- */
+export function getProductById(
+  id: number
+): Product | undefined {
+  return products.find(
+    (product) => product.id === id
+  );
+}
 
-export function euros(n: number): string {
-  return n.toLocaleString('en-US', {
+// ==========================================
+// STRIPE PRICE LOOKUP
+// ==========================================
+
+export function getStripePriceId(
+  itemId: number
+): string | undefined {
+
+  if (itemId === collection.id) {
+    return collection.stripePriceId;
+  }
+
+  for (const product of products) {
+    const variation = product.variaciones.find(
+      (item) => item.id === itemId
+    );
+
+    if (variation) {
+      return variation.stripePriceId;
+    }
+  }
+
+  return undefined;
+}
+
+// ==========================================
+// USD PRICE FORMATTING
+// ==========================================
+
+export function formatUSD(amount: number): string {
+  return amount.toLocaleString('en-US', {
     style: 'currency',
     currency: 'USD',
   });
