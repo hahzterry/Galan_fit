@@ -16,7 +16,6 @@ const rutas = [
   '/vinos',
   '/vinos/og-brimless-braves',
   '/bodega',
-  '/produccion',
   '/personalizados',
   '/contacto',
   '/cesta',

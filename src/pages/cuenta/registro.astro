@@ -7,101 +7,237 @@ import { TIENDA } from '../../data/vinos';
 export const prerender = false;
 
 const volver = rutaSegura(Astro.url.searchParams.get('volver'));
+
 if (Astro.locals.usuario) return Astro.redirect(volver);
 
 const supabase = Astro.locals.supabase;
+
 let error = '';
 let revisaCorreo = false;
-const valores = { nombre: '', email: '' };
+
+const valores = {
+  nombre: '',
+  email: '',
+};
+
 if (Astro.request.method === 'POST' && supabase) {
   const datos = await Astro.request.formData();
+
   valores.nombre = String(datos.get('nombre') ?? '');
   valores.email = String(datos.get('email') ?? '');
+
   try {
-    // Venta de alcohol: solo a mayores de edad.
-    if (datos.get('mayor') !== 'si') throw new ErrorAuth('Para comprar vino tienes que ser mayor de 18 años.');
-    if (datos.get('privacidad') !== 'si') throw new ErrorAuth('Tienes que aceptar la política de privacidad.');
-    const { email, nombre, password } = validarRegistro({ ...valores, password: String(datos.get('password') ?? '') });
+    // Customers must accept the privacy policy.
+    if (datos.get('privacidad') !== 'si') {
+      throw new ErrorAuth(
+        'You must accept the privacy policy to create an account.'
+      );
+    }
+
+    const { email, nombre, password } = validarRegistro({
+      ...valores,
+      password: String(datos.get('password') ?? ''),
+    });
 
     const { data, error: e } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        // Consentimientos guardados con fecha, por si hay que demostrarlos (RGPD).
-        data: { nombre, mayor_de_edad: true, acepta_privacidad: new Date().toISOString() },
-        // Solo se usa con las plantillas de correo por defecto de Supabase (flujo con ?code=).
+        // Store customer information and privacy consent timestamp.
+        data: {
+          nombre,
+          acepta_privacidad: new Date().toISOString(),
+        },
+
+        // Redirect customers after confirming their email address.
         emailRedirectTo: `${Astro.url.origin}/cuenta/confirmar`,
       },
     });
+
     if (e) throw new ErrorAuth(mensajeAuth(e));
-    // Con la confirmación de correo activada no hay sesión hasta pulsar el enlace. Supabase
-    // responde igual si el correo ya existía, para no revelar quién tiene cuenta.
+
+    // If email confirmation is disabled, redirect immediately.
     if (data.session) return Astro.redirect(volver);
+
+    // Otherwise, ask the customer to confirm their email.
     revisaCorreo = true;
+
   } catch (e) {
     if (!(e instanceof ErrorAuth)) throw e;
+
     error = e.message;
     Astro.response.status = 400;
   }
 }
-const entrar = `/cuenta/entrar${volver !== '/cuenta' ? `?volver=${encodeURIComponent(volver)}` : ''}`;
+
+const entrar = `/cuenta/entrar${
+  volver !== '/cuenta'
+    ? `?volver=${encodeURIComponent(volver)}`
+    : ''
+}`;
 ---
 
-<Base titulo="Crear cuenta" descripcion="Crea tu cuenta en Bodegas Galán Portero para comprar y seguir tus pedidos." privada>
-  <CajaCuenta antetitulo="Nueva cuenta">
+<Base
+  titulo="Create Your Account | No Brim Hat"
+  descripcion="Create your No Brim Hat account to shop exclusive handcrafted brimless hats, manage your orders, and track your purchases."
+  privada
+>
+  <CajaCuenta antetitulo="Join No Brim Hat">
     {
       revisaCorreo ? (
         <>
           <h1 class="titular titular--2">
-            Mira tu <span class="cursiva">correo.</span>
+            Check your <span class="cursiva">email.</span>
           </h1>
+
           <p class="aviso aviso--ok" role="status">
-            Te hemos enviado un enlace a <strong>{valores.email.trim().toLowerCase()}</strong>. Púlsalo para activar tu cuenta y
-            entrar. Si no llega en unos minutos, mira en la carpeta de spam.
+            We've sent a confirmation link to
+            <strong>{valores.email.trim().toLowerCase()}</strong>.
+            Click the link to activate your No Brim Hat account
+            and sign in.
+            If you don't receive the email within a few minutes,
+            please check your spam or junk folder.
           </p>
+
           <p>
-            ¿Ya lo has confirmado? <a class="enlace" href={entrar}>Entra aquí</a>.
+            Your next statement piece is waiting.
+            All style. Zero brim.
+          </p>
+
+          <p>
+            Already confirmed your email?
+            <a class="enlace" href={entrar}>
+              Sign in here
+            </a>.
           </p>
         </>
       ) : (
         <>
           <h1 class="titular titular--2">
-            Pasa, <span class="cursiva">estás en casa.</span>
+            All style. <span class="cursiva">Zero brim.</span>
           </h1>
-          {!supabase && <p class="aviso aviso--error">Las cuentas de cliente todavía no están configuradas en esta tienda.</p>}
-          <form method="post" data-astro-reload>
-            {error && <p class="aviso aviso--error" role="alert">{error}</p>}
-            <div class="campo">
-              <label for="nombre">Nombre</label>
-              <input id="nombre" name="nombre" type="text" autocomplete="name" required minlength="2" maxlength="100" value={valores.nombre} />
-            </div>
-            <div class="campo">
-              <label for="email">Correo electrónico</label>
-              <input id="email" name="email" type="email" autocomplete="email" required value={valores.email} />
-            </div>
-            <div class="campo">
-              <label for="password">Contraseña</label>
-              <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="password-ayuda" />
-              <span class="campo__ayuda" id="password-ayuda">
-                Mínimo 8 caracteres.
-              </span>
-            </div>
-            <label class="casilla">
-              <input type="checkbox" name="mayor" value="si" required />
-              <span>Soy mayor de 18 años.</span>
-            </label>
-            <label class="casilla">
-              <input type="checkbox" name="privacidad" value="si" required />
-              <span>
-                He leído y acepto la <a class="enlace" href={`${TIENDA}/politica-de-privacidad`} target="_blank" rel="noopener">política de privacidad</a>.
-              </span>
-            </label>
-            <button class="boton boton--primario boton--bloque" type="submit" disabled={!supabase}>
-              Crear mi cuenta
-            </button>
-          </form>
+
           <p>
-            ¿Ya tienes cuenta? <a class="enlace" href={entrar}>Entra aquí</a>.
+            Join the No Brim Hat movement. Create your account
+            to shop exclusive handcrafted brimless hats,
+            manage your purchases, and track your orders.
+          </p>
+
+          {!supabase && (
+            <p class="aviso aviso--error">
+              Customer accounts are temporarily unavailable.
+              Please try again later.
+            </p>
+          )}
+
+          <form method="post" data-astro-reload>
+
+            {error && (
+              <p class="aviso aviso--error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div class="campo">
+              <label for="nombre">
+                Full Name
+              </label>
+
+              <input
+                id="nombre"
+                name="nombre"
+                type="text"
+                autocomplete="name"
+                placeholder="Enter your full name"
+                required
+                minlength="2"
+                maxlength="100"
+                value={valores.nombre}
+              />
+            </div>
+
+            <div class="campo">
+              <label for="email">
+                Email Address
+              </label>
+
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="Enter your email address"
+                required
+                value={valores.email}
+              />
+            </div>
+
+            <div class="campo">
+              <label for="password">
+                Password
+              </label>
+
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Create a secure password"
+                required
+                minlength="8"
+                maxlength="72"
+                aria-describedby="password-ayuda"
+              />
+
+              <span
+                class="campo__ayuda"
+                id="password-ayuda"
+              >
+                Your password must contain at least 8 characters.
+              </span>
+            </div>
+
+            <label class="casilla">
+              <input
+                type="checkbox"
+                name="privacidad"
+                value="si"
+                required
+              />
+
+              <span>
+                I have read and agree to the
+                <a
+                  class="enlace"
+                  href={`${TIENDA}/politica-de-privacidad`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Privacy Policy
+                </a>.
+              </span>
+            </label>
+
+            <button
+              class="boton boton--primario boton--bloque"
+              type="submit"
+              disabled={!supabase}
+            >
+              Create My Account
+            </button>
+
+          </form>
+
+          <p>
+            Already have an account?
+            <a class="enlace" href={entrar}>
+              Sign in here
+            </a>.
+          </p>
+
+          <p>
+            Handcrafted by the Wizard of Hahz.
+            Atlanta, Georgia, USA.
           </p>
         </>
       )
