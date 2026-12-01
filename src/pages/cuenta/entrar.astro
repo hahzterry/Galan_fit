@@ -1,55 +1,285 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CajaCuenta from '../../components/CajaCuenta.astro';
-import { anotarFallo, bloqueado, mensajeAuth, normalizarEmail, olvidarFallos, rutaSegura, usuarioDe } from '../../lib/auth';
+
+import {
+  anotarFallo,
+  bloqueado,
+  mensajeAuth,
+  normalizarEmail,
+  olvidarFallos,
+  rutaSegura,
+  usuarioDe,
+} from '../../lib/auth';
 
 export const prerender = false;
 
-const volver = rutaSegura(Astro.url.searchParams.get('volver'));
-if (Astro.locals.usuario) return Astro.redirect(volver);
+// ============================================================
+// NO BRIM HAT — CUSTOMER SIGN IN
+// ============================================================
 
-const supabase = Astro.locals.supabase; // null si Supabase no está configurado
+// Validate the return URL to prevent unauthorized redirects.
+
+const volver = rutaSegura(
+  Astro.url.searchParams.get('volver')
+);
+
+// Redirect customers who are already signed in.
+
+if (Astro.locals.usuario) {
+  return Astro.redirect(volver);
+}
+
+// Supabase is null when customer authentication
+// has not been configured.
+
+const supabase = Astro.locals.supabase;
+
 let error = '';
 let email = '';
+
+// ============================================================
+// PROCESS CUSTOMER SIGN IN
+// ============================================================
+
 if (Astro.request.method === 'POST' && supabase) {
+
   const datos = await Astro.request.formData();
-  email = normalizarEmail(String(datos.get('email') ?? ''));
+
+  email = normalizarEmail(
+    String(datos.get('email') ?? '')
+  );
+
+  // Protect customer accounts against repeated login attempts.
+
   if (bloqueado(email)) {
-    error = 'Demasiados intentos. Espera 15 minutos y vuelve a probar.';
+
+    error =
+      'Too many sign-in attempts. Please wait 15 minutes and try again.';
+
     Astro.response.status = 429;
+
   } else {
-    const { data, error: e } = await supabase.auth.signInWithPassword({ email, password: String(datos.get('password') ?? '') });
+
+    // Authenticate the customer using Supabase Auth.
+
+    const { data, error: e } =
+      await supabase.auth.signInWithPassword({
+
+        email,
+
+        password: String(
+          datos.get('password') ?? ''
+        ),
+
+      });
+
+    // ========================================================
+    // SUCCESSFUL AUTHENTICATION
+    // ========================================================
+
     if (!e) {
+
+      // Clear previous failed sign-in attempts.
+
       olvidarFallos(email);
+
+      // Retrieve the authenticated customer's information.
+
       const usuario = usuarioDe(data.user);
-      return Astro.redirect(usuario.rol === 'admin' && volver === '/cuenta' ? '/admin' : volver);
+
+      // Redirect administrators to the admin dashboard.
+      // Redirect customers to their account or checkout page.
+
+      return Astro.redirect(
+
+        usuario.rol === 'admin' &&
+        volver === '/cuenta'
+
+          ? '/admin'
+
+          : volver
+
+      );
+
     }
-    if (e.code === 'invalid_credentials') anotarFallo(email);
+
+    // ========================================================
+    // FAILED AUTHENTICATION
+    // ========================================================
+
+    // Record failed attempts caused by invalid credentials.
+
+    if (e.code === 'invalid_credentials') {
+
+      anotarFallo(email);
+
+    }
+
+    // Display the authentication error.
+
     error = mensajeAuth(e);
-    Astro.response.status = e.status === 429 ? 429 : 400;
+
+    Astro.response.status =
+      e.status === 429 ? 429 : 400;
+
   }
+
 }
-const conVolver = (ruta: string) => `${ruta}${volver !== '/cuenta' ? `?volver=${encodeURIComponent(volver)}` : ''}`;
+
+// Preserve the customer's intended destination when
+// navigating to the account registration page.
+
+const conVolver = (ruta: string) =>
+
+  `${ruta}${
+    volver !== '/cuenta'
+
+      ? `?volver=${encodeURIComponent(volver)}`
+
+      : ''
+  }`;
+
 ---
 
-<Base titulo="Entrar" descripcion="Entra en tu cuenta de Bodegas Galán Portero para pagar y seguir tus pedidos." privada>
-  <CajaCuenta antetitulo="Tu cuenta">
-    <h1 class="titular titular--2">Hola <span class="cursiva">de nuevo.</span></h1>
-    {volver === '/cesta' && <p class="aviso aviso--info">Entra o crea tu cuenta para pagar tu cesta. Tus vinos te esperan.</p>}
-    {!supabase && <p class="aviso aviso--error">Las cuentas de cliente todavía no están configuradas en esta tienda.</p>}
+<Base
+  titulo="Sign In"
+  descripcion="Sign in to your No Brim Hat account to securely complete your purchase, manage your orders, and track your handcrafted hats."
+  privada
+>
+
+  <CajaCuenta antetitulo="Your Account">
+
+    <!-- CUSTOMER WELCOME -->
+
+    <h1 class="titular titular--2">
+      Welcome <span class="cursiva">back.</span>
+    </h1>
+
+    <!-- CHECKOUT AUTHENTICATION NOTICE -->
+
+    {
+      volver === '/cesta' && (
+
+        <p class="aviso aviso--info">
+          Sign in or create an account to complete your purchase.
+          Your No Brim Hats are waiting for you.
+        </p>
+
+      )
+    }
+
+    <!-- SUPABASE CONFIGURATION WARNING -->
+
+    {
+      !supabase && (
+
+        <p class="aviso aviso--error">
+          Customer accounts are temporarily unavailable.
+          Please try again later.
+        </p>
+
+      )
+    }
+
+    <!-- CUSTOMER SIGN-IN FORM -->
+
     <form method="post" data-astro-reload>
-      {error && <p class="aviso aviso--error" role="alert">{error}</p>}
+
+      <!-- AUTHENTICATION ERROR MESSAGE -->
+
+      {
+        error && (
+
+          <p
+            class="aviso aviso--error"
+            role="alert"
+          >
+            {error}
+          </p>
+
+        )
+      }
+
+      <!-- EMAIL ADDRESS -->
+
       <div class="campo">
-        <label for="email">Correo electrónico</label>
-        <input id="email" name="email" type="email" autocomplete="email" required value={email} />
+
+        <label for="email">
+          Email Address
+        </label>
+
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          value={email}
+        />
+
       </div>
+
+      <!-- PASSWORD -->
+
       <div class="campo">
-        <label for="password">Contraseña</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+        <label for="password">
+          Password
+        </label>
+
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+
       </div>
-      <button class="boton boton--primario boton--bloque" type="submit" disabled={!supabase}>Entrar</button>
+
+      <!-- SIGN-IN BUTTON -->
+
+      <button
+        class="boton boton--primario boton--bloque"
+        type="submit"
+        disabled={!supabase}
+      >
+        Sign In
+      </button>
+
     </form>
-    <p><a class="enlace" href="/cuenta/recuperar">¿Has olvidado tu contraseña?</a></p>
-    <p>¿Primera vez? <a class="enlace" href={conVolver('/cuenta/registro')}>Crea tu cuenta</a> en un minuto.</p>
+
+    <!-- PASSWORD RECOVERY -->
+
+    <p>
+
+      <a
+        class="enlace"
+        href="/cuenta/recuperar"
+      >
+        Forgot your password?
+      </a>
+
+    </p>
+
+    <!-- NEW CUSTOMER REGISTRATION -->
+
+    <p>
+
+      New to No Brim Hat?
+
+      <a
+        class="enlace"
+        href={conVolver('/cuenta/registro')}
+      >
+        Create an account
+      </a>
+
+      in less than a minute.
+
+    </p>
+
   </CajaCuenta>
+
 </Base>
